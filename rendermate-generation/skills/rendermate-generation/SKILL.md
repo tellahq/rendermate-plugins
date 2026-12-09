@@ -1,6 +1,6 @@
 ---
 name: rendermate-generation
-description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with generate_video, generate_image, generate_speech, generate_sound_effect, generate_music, change_voice, isolate_voice, dub_recording, remove_background, segment_objects, correct_eye_contact, get_generation, list_generations, cancel_generation, get_frame and get_asset, or list_models, get_model and create_generation where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, or fix eye contact.
+description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with generate_video, generate_image, generate_speech, generate_sound_effect, generate_music, change_voice, isolate_voice, dub_recording, remove_background, segment_objects, correct_eye_contact, measure_audio, measure_video, get_generation, list_generations, cancel_generation, get_frame and get_asset, or list_models, get_model and create_generation where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, fix eye contact, or measure a recording or video to edit from data: its loudness, silences and pauses, speech, beats, shots, black frames, faces, on-screen text, lip sync, or a moment that matches a description.
 ---
 
 # Generating with Rendermate
@@ -21,6 +21,8 @@ Rendermate saves what the model makes as new assets in the workspace.
 | People cut out of an image or a video | `remove_background` | `source` (an image or a video) |
 | Picked objects cut out | `segment_objects` | `source`, `picks` |
 | The speaker looking at the camera | `correct_eye_contact` | `source` (a video) |
+| Measurements of a sound: loudness, levels, silences, speech, beats | `measure_audio` | `source` (audio or a video), and optionally `start`, `end` |
+| Measurements of a video: shots, black or frozen frames, faces, on-screen text, lip sync, a moment matching a `prompt` | `measure_video` | `source` (a video), and optionally `start`, `end` |
 
 You can also pass every tool `model`, whose schema lists the choices (the first is the default),
 the model's params as their own arguments, and `output`, `overwrite` and `project_id`. Read the
@@ -48,6 +50,18 @@ and `get_model`, and pass the same inputs and params to `create_generation`.
 6. **Show it.** The generation's `outputs` list the assets the model made. Use them in a document
    (see the `rendermate-documents` skill) and `get_frame` to look at them, or `get_asset` for a
    download URL.
+
+## Measuring audio and video
+
+`measure_audio` and `measure_video` save one JSON data file of measurements instead of media, so
+you can cut and place things from data instead of guessing. Pick the model for what you need, such
+as `rendermate/audio-levels` for loudness and silences, `snakers4/silero-vad` for speech,
+`rendermate/beats` for beats, `transnet/transnet-v2` for shots, `opencv/yunet` for faces,
+`paddlepaddle/pp-ocrv4` for on-screen text or `google/siglip-base` with a `prompt` to find a moment.
+`get_model` describes the data file's fields. When it succeeds, read the file from `get_asset`'s
+`download_url`. Every time in it is seconds of the source. Each call is billed per minute of the
+range, so measure only the range you need with `start` and `end`, and keep the file to read again
+instead of measuring again.
 
 ## Video params worth knowing
 
