@@ -1,0 +1,105 @@
+---
+name: rendermate-sharing
+description: Covers previewing, sharing, embedding and exporting Rendermate videos, with create_preview, create_link, list_links, get_link, update_link, get_link_playback, revoke_link, set_alias, update_document, create_export, get_export and cancel_export. Use when you make or edit a video the user should watch, or when the user wants a link to send, an embed for a website, a review copy for a client, an MP4 or M4A file, an HLS stream for their own player, or to update, expire or take down something already shared.
+---
+
+# Sharing and exporting Rendermate videos
+
+A document plays only in a preview or through a link. An export is a file to download. Pick by
+what the user needs:
+
+| The user wants | Use | What they get |
+| --- | --- | --- |
+| To watch a version now, while you keep editing | `create_preview` | A preview page that works for 12 hours |
+| A link to send someone, or an embed | `create_link` | A page, an embed and an HLS stream, until the link is revoked or expires |
+| To play it in their own player | `create_link`, then `get_link_playback` | A signed HLS playlist URL that expires |
+| A file to download, upload elsewhere or keep | `create_export`, then `get_export` | An MP4 or M4A download URL that expires in about a day |
+
+While you make or edit a video, the preview is the default: `create_document` and
+`edit_document` return a preview link of the version they saved, and you give the user the newest
+one without being asked. Export only when the user asks for a file to download, upload elsewhere or send as a
+file, and make a link only when they want one to share or embed. A request to make, finish,
+polish, show or send over a video asks for a preview.
+
+In clients that show MCP Apps, these tools also show the user a card in the chat. Still give the
+user the URL.
+
+All of them take the document and either a `version` (a number) or an `alias` (such as
+`latest`, the default), never both.
+
+## Fixed version or following an alias
+
+For every preview and link, decide whether it plays a fixed version or follows an alias:
+
+- **A version** never changes: the link plays exactly that cut forever. Use it for a record of
+  what was approved, or when the user says "send this version".
+- **An alias** follows: the link plays whatever the alias points at now. `latest` moves with
+  every edit, so a link on `latest` shows unfinished work as soon as you commit it.
+
+For a video shared outside the user's organization, point the link at a named alias such as
+`published` or `client-review` and move that alias with `set_alias` when a new cut is ready.
+Everyone with the link sees the new cut, and the link itself never changes. Call `set_alias`
+before `create_link`. A link can't follow an alias that doesn't exist yet: `create_link` returns
+`alias.not_found`. If you can't call `set_alias`, offer a link fixed to the approved version
+instead, and a new link for each later approval. Before you send a client an existing link that
+follows `latest`, say that it shows every edit as soon as anyone commits it. You can't change what a link
+plays. To play something else, move its alias or make a new link.
+
+## Previews
+
+`create_preview` with `document_id` (and `version` or `alias`) returns a `url` on rendermate.com
+that plays the document live, and `expires_at`, 12 hours later. A preview of an alias updates as
+the alias moves, so the user can watch your edits as you commit them. A preview shows up in no
+list. For anything that must last, make a link.
+
+## Links
+
+1. `create_link` with `document_id`, the target, and optionally `name` (such as "For Acme's
+   review"), `description`, `autoplay`, `controls`, `expires_at` (RFC 3339) and `password`.
+   Without `expires_at`, the link doesn't expire. When someone pastes the link into Slack, X or
+   iMessage, the unfurl shows the link's name and description, or the document's when the link
+   has none. Set the document's with `update_document`. A link with a password unfurls without
+   either.
+2. Give the user `url`, the link's page, to send, or `embed_url` to put in an iframe on their site:
+   `<iframe src="<embed_url>" allow="autoplay; fullscreen" allowfullscreen></iframe>`.
+3. `list_links` returns a document's links, what each plays and whether it was revoked. `get_link`
+   returns one.
+4. `update_link` changes `name`, `description`, `autoplay`, `controls`, `expires_at` or
+   `password`. Pass `null` to remove any of them except `autoplay` and `controls`. It can't change
+   what the link plays.
+5. `revoke_link` stops the page, embed and HLS stream for everyone, for good. Confirm with the
+   user first. To pause sharing for a while, set `expires_at` instead.
+
+When someone watches through a link, the organization pays credits for rendering each part the
+first time and for serving the video. Don't open or test-play links on the user's behalf.
+
+`get_link_playback` returns a signed HLS (`.m3u8`) `playlist_url` for the user's own player,
+such as hls.js or a native player, with a `poster_url` image and a `storyboard_url` of thumbnails
+for scrubbing. The URL expires, so the user's app should fetch a fresh one each time it plays
+instead of storing it.
+
+## Exports
+
+1. `create_export` with `document_id` and the target. Rendermate makes an MP4, or with
+   `format: "m4a"` the sound alone as an M4A. Rendermate always exports a version that has only
+   sound as an M4A. The tool returns the export, `running`, or `succeeded` when an identical
+   export already finished.
+2. `get_export` with its `id` until `status` is `succeeded`, then give the user `download_url` and
+   `file_name`. On `failed`, its `error` says why. On each call, Rendermate waits up to 45 seconds
+   for the export to finish, so call again right away without pausing. A long video takes a while
+   to render. If it's still running after a few minutes, tell the user, give the export's `id` and offer to
+   check later.
+3. The download URL expires in about a day. For a fresh one later, call `get_export` again.
+
+If you export the same version again, the organization doesn't pay to render it again.
+`cancel_export` stops an export that's still rendering. The organization still pays for the
+segments Rendermate already rendered or was rendering, but not again if you export the same
+version later.
+
+## What to give the user
+
+- Links: the link's `url`, and the `embed_url` when the user mentioned a website. Say which
+  version or alias it plays.
+- Exports: the `download_url` and that it expires in about a day.
+- Previews: the `url` and that it works for 12 hours.
+- Never give out a signed URL (download, playback, frame) as a permanent link.

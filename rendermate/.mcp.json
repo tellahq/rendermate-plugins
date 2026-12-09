@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "rendermate": {
+      "type": "http",
+      "url": "https://api.rendermate.com/mcp/anthropic"
+    }
+  }
+}

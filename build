@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Builds the plugin ZIPs into target/plugins/:
+#   rendermate-chatgpt.zip  the Agent Plugins package for OpenAI's plugin directory (ChatGPT and
+#                           Codex): plugin.json, mcp.json, assets, and every skill, generation's too
+#   rendermate-claude.zip   the Claude plugin, for claude.ai's "Upload plugin" and claude --plugin-dir
+set -euo pipefail
+cd "$(dirname "$0")"
+out=../target/plugins
+rm -rf "$out" && mkdir -p "$out/chatgpt"
+
+cp -R rendermate/plugin.json rendermate/mcp.json rendermate/README.md rendermate/assets \
+  rendermate/skills "$out/chatgpt/"
+cp -R rendermate-generation/skills/. "$out/chatgpt/skills/"
+(cd "$out/chatgpt" && python3 -m zipfile -c ../rendermate-chatgpt.zip *)
+
+(cd rendermate && python3 -m zipfile -c "../$out/rendermate-claude.zip" .claude-plugin .mcp.json README.md assets skills)
+
+rm -rf "$out/chatgpt"
+ls -l "$out"

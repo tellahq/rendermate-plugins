@@ -1,0 +1,159 @@
+---
+name: rendermate
+description: Covers working in Rendermate through its MCP server, with get_account, get_credits, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, transcribe_recording, get_generation, create_project and list_projects. It says which workspace you act in, which tool fits which goal, how lists, errors, long-running calls and credits work, and which Rendermate skill to load next. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or when a Rendermate tool returns an error you need to interpret.
+---
+
+# Working in Rendermate
+
+Everything lives in one **workspace**:
+
+- **Assets**: files named by paths, such as `launch/intro.mp4`. Folders are name prefixes.
+- **Projects**: groups of documents and assets.
+- **Documents**: versioned video edits. Each edit is a commit that makes a new version, and an
+  **alias** (such as the built-in `latest`) points at a version.
+- **Links**: a page, an embed and an HLS stream that play a document. Outside a preview, nothing
+  plays until a link exists.
+- **Exports**: MP4 or M4A files of a document version, to download.
+- **Generations**: calls to AI models, such as transcribing a recording. Rendermate saves what each
+  one makes as assets.
+
+## Before you act
+
+1. Call `get_account` once per conversation. It names the organization, the workspace you act in
+   and its region, and, for a signed-in member, their `permissions`. With an API key, you have every permission.
+2. In your first reply, name the workspace you're working in, in one short sentence. If you check
+   in with the user before the first change, say it then. Otherwise, say it at the top of your
+   answer.
+3. If the user expected another workspace, tell them to reconnect and pick it, or, if you connect
+   with an API key, to use a key created in that workspace. Don't try to switch workspaces from
+   inside the conversation.
+
+## Pick the tool for the goal
+
+| The user wants to | Use | Skill with the details |
+| --- | --- | --- |
+| Put a file from the web into the workspace | `import_asset`, then `get_import` | `rendermate-assets` |
+| Upload files from this machine | `upload_asset` or `sync_assets` | `rendermate-assets` |
+| Let a browser or end user upload | `create_upload_token` | `rendermate-assets` |
+| Get files from the user's device in a chat app | `request_files` | `rendermate-assets` |
+| Have the user record their screen or camera | `request_recording` | `rendermate-assets` |
+| Have the user pick assets | `choose_assets` | `rendermate-assets` |
+| Find or inspect assets | `list_assets`, `get_asset` | `rendermate-assets` |
+| Make or change a video | `create_document`, `get_document`, `edit_document` | `rendermate-documents` |
+| See what a version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
+| Try a variant without touching the original | `fork_document` | `rendermate-documents` |
+| Watch the video while you make or edit it (the default) | `create_preview` | `rendermate-sharing` |
+| Share or embed a finished video | `create_link` (and `set_alias`) | `rendermate-sharing` |
+| Download or upload a file, or send it as one (only when they ask) | `create_export`, then `get_export` | `rendermate-sharing` |
+| Transcribe a recording | `transcribe_recording` | `rendermate-transcription` |
+| Keep work apart | `create_project`, `list_projects` | this skill |
+
+Before you start that kind of work, load the skill in the last column.
+
+## Show a preview while you work
+
+When you make or edit a video, `create_document` and `edit_document` return a preview link that
+plays the version they saved. Give the user the newest one without being asked, after the first
+version and after each edit they should see. It's free and plays at once with motion and sound, so
+the user watches exactly that edit and tells you what to change. For another version or an alias,
+call `create_preview`. Frames can't show pacing, timing or sound, so let the user judge those in the preview.
+
+Call `create_export` only when the user asks for a file: to download the video, upload it
+somewhere or send it as a file. Call `create_link` only when they want a lasting link to share or
+embed. A request to make, finish, polish, show or send over a video asks for a preview, not an
+export.
+
+## Conventions every tool shares
+
+- **Names and IDs.** You refer to an asset by its name (its path). Everything else has an ID with a
+  type prefix, such as `doc_…`, `lnk_…` or `ws_us_…`. Copy IDs exactly from tool results. Never
+  build or guess one.
+- **Lists.** Tools that list return one page at a time. Most list newest first, `list_assets`
+  lists by name and `list_workspaces` lists oldest first. When a result has `next`, pass it as
+  `after` to get the next page, or as `before` for `list_versions`. Stop paging once you have
+  what you need.
+- **Times** are RFC 3339 strings, such as `2026-12-31T17:00:00Z`.
+- **Versions and aliases.** Tools that read a document take either `version` (a number) or
+  `alias` (a name), never both. With neither, they use `latest`.
+- **Expiring URLs.** Rendermate signs download URLs, frame images, preview pages and playback
+  playlists, and they expire. Give them to the user to open soon, and fetch a fresh one rather than reusing an old
+  one. To share a video for good, make a link. Its `url` doesn't expire unless you set
+  `expires_at`.
+
+## Calls that finish in the background
+
+`import_asset`, `create_export` and every generation tool, such as `transcribe_recording`, return
+at once with an import, export or generation that's still running. Check it with `get_import`,
+`get_export` or `get_generation` until its status is final:
+
+- Imports and exports end `succeeded` or `failed`. Generations end `succeeded`, `failed` or
+  `cancelled`.
+- On each check, Rendermate waits up to 45 seconds for it to finish before answering, so call
+  again right away, without pausing or sleeping. If it's still running after a few minutes, tell the user
+  what's running and its ID, and offer to check again later.
+- Don't start the same import, export or generation again because the first is slow. The user's
+  organization would pay for both.
+- When it fails, its `error` says why. Report it in plain words.
+
+## Credits
+
+The user's organization pays credits for renders (frames, filmstrips, link playback and exports),
+generations, sandboxes, storage and the data that uploads, imports, playback and downloads move.
+Edits and previews are free. If you render the same frame, version or segment again, the organization doesn't pay
+twice, so reuse what you have rather than re-create it.
+
+- Ask before a transcription the user didn't explicitly request, and before canceling one. If the
+  provider already started, the organization may still pay for the transcription.
+- Prefer one `get_frame` at a meaningful moment over many frames of the same version.
+
+## Changes that can't be undone
+
+Before you call one of these, confirm with the user and name what stops working. When the user's
+request already says to go ahead (such as "yes, delete it"), that is the confirmation. Act, then
+name what may stop working.
+
+- `delete_asset`: versions you already committed keep playing, but the next edit of a document
+  that uses the asset fails with `document.asset_not_found` until you remove it or point at
+  another asset.
+- `delete_document`: deletes every version, alias and link, so its links stop playing.
+- `revoke_link`: the page, embed and HLS stream stop working for everyone, for good.
+- `delete_alias`: links that follow the alias stop playing.
+- `sync_assets` with `delete_missing: true`: deletes assets under the prefix that aren't listed.
+- Any upload, import or generation with `overwrite`: the asset that was at the name is gone.
+
+You can undo a `move_asset` by moving the asset back. Documents keep the old name after a rename.
+Their committed versions keep playing, but the next edit fails with `document.asset_not_found`
+until you change the name in the JSX or move the asset back. Tell the user that when you rename.
+
+To delete many things, list them all, get one confirmation for the whole list, then call the
+delete tool once per item. Never use `sync_assets` with an empty `files` list to clear a folder.
+
+To find out whether something exists, use a read tool, not one the organization pays credits for,
+such as `create_export`.
+
+## Errors
+
+A failed call returns `{"error": {"code", "message", "doc_url", "request_id"}}`. Read the code, then act on it
+as below. For a code not listed here, the page at `doc_url` explains it.
+
+| Code | What it means | What to do |
+| --- | --- | --- |
+| `forbidden` | The member's role doesn't include this permission | Tell the user which permission is missing. A workspace admin can grant it. Only an organization admin, or a call with an organization key, can create, delete or restore workspaces or rename the organization. |
+| `unauthorized` | The sign-in has expired or the API key no longer works | Ask the user to reconnect Rendermate. |
+| `internal` | Something failed on Rendermate's side | Retry once. If it fails again, tell the user which step failed, with its `request_id`, and carry on with what works. |
+| `invalid_request` | An argument is wrong | Read the message, fix the argument and try once more. |
+| `version.conflict` | Someone committed a new version after your `base_version` | Read the document again and redo the edit (see `rendermate-documents`). |
+| `credits.empty` | The organization has no credits left, so frames, filmstrips, exports, playback, generations, sandboxes, uploads of new files and imports can't start | Don't retry, and don't try another rendering tool in its place. Give the user `billing_url` from `get_credits`, where an organization admin adds credits on the dashboard's **billing** page. Carry on with edits, which are free. |
+| `billing.card_required` | The organization has no card on file, which uploads of new files, imports, sandboxes and generations need | Don't retry. Give the user `billing_url` from `get_credits`, where an organization admin adds a card on the dashboard's **billing** page (buying credits saves one too). Carry on with work that doesn't store files. |
+| `asset.name_taken` | The name is in use and `overwrite` wasn't set | Pick a new name, or ask before overwriting. |
+| `asset.not_found`, `…not_found` | Nothing has that name or ID | List to find the right one. Don't guess. If you got the ID from another tool, and other calls with it work, don't retry. Tell the user which step failed. |
+
+After one corrected retry, explain the problem to the user instead of retrying again. When the
+tool you'd use to recover (such as a list) isn't available either, say what you couldn't check
+and ask the user, rather than guessing.
+
+## Projects
+
+Every workspace has a default project. Rendermate puts work there when you leave out `project_id`. Create a
+project only when the user wants work kept apart, such as one per client. Then pass its
+`project_id` when you create documents, uploads, imports and generations for it.

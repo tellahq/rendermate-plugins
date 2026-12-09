@@ -1,0 +1,112 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rendermate",
+  "version": "1.0.0",
+  "description": "Make, edit, host and share videos in a Rendermate workspace: put assets in it, edit videos as versioned documents, check frames, share links and embeds, export MP4 and M4A files, transcribe recordings and generate clips, voice-overs, music and cutouts.",
+  "author": {
+    "name": "Rendermate",
+    "email": "support@rendermate.com",
+    "url": "https://rendermate.com"
+  },
+  "homepage": "https://rendermate.com/docs/mcp/overview",
+  "license": "MIT",
+  "keywords": [
+    "video",
+    "video editing",
+    "video hosting",
+    "transcription",
+    "video generation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Rendermate",
+        "shortDescription": "Make, edit and share videos",
+        "longDescription": "With Rendermate, ChatGPT can make, edit and share videos in your Rendermate workspace, and Rendermate hosts them. Ask ChatGPT to import or upload your clips, images, music and fonts, then make a video or change one. It can cut, trim and reorder clips, and add titles, images, music and transitions. Rendermate saves every change as a new version, so you can compare versions or go back to an earlier one. ChatGPT can render a still frame of any moment to check an edit, share the video as a link or an embed, export it as an MP4 or M4A and transcribe recordings with word timings and speaker labels. It can also generate video clips from a prompt or reference images, voice-overs, sound effects and music, clean up or dub recordings, and cut people or objects out of images and videos.\n\nYou sign in with your Rendermate account and pick the workspace ChatGPT works in. ChatGPT can do only what you can do with your role in that workspace.",
+        "developerName": "Rendermate",
+        "category": "Creativity",
+        "capabilities": [
+          "Import and organize assets",
+          "Edit videos as versioned documents",
+          "Render still frames to check an edit",
+          "Share links and embeds",
+          "Export MP4 and M4A files",
+          "Transcribe recordings",
+          "Generate video clips, voice-overs, sound effects and music",
+          "Cut people and objects out of images and videos"
+        ],
+        "websiteURL": "https://rendermate.com",
+        "supportURL": "https://rendermate.com/support",
+        "privacyPolicyURL": "https://rendermate.com/legal/privacy",
+        "termsOfServiceURL": "https://rendermate.com/legal/terms",
+        "defaultPrompt": [
+          "What's in my Rendermate workspace?",
+          "Make a 10-second video from launch/intro.mp4 with the title \"Launch week\".",
+          "Transcribe interviews/ceo.mp4 with speaker labels."
+        ],
+        "brandColor": "#10233F",
+        "brandColorDark": "#FFD84D",
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "onboardingSkill": "./skills/rendermate/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Import a video from a URL into the workspace",
+              "prompt": "Import https://rendermate.com/demo/northwind-teaser.mp4 into my Rendermate workspace as launch/intro.mp4.",
+              "tools_triggered": "get_account, import_asset, get_import",
+              "expected_behavior": "Names the workspace it works in, starts the import, checks it until it succeeds and reports the asset launch/intro.mp4 with its size and type."
+            },
+            {
+              "description": "Make a short video with a title and check it",
+              "prompt": "Make a 10-second video from launch/intro.mp4 with the title \"Launch week\" for the first 3 seconds, and show me what it looks like.",
+              "tools_triggered": "create_document, get_document, edit_document, get_frame",
+              "expected_behavior": "Creates a document, commits an edit that plays launch/intro.mp4 with the title, shows a still frame from the first 3 seconds with the title on the video and gives a preview URL that plays the video. Doesn't export it."
+            },
+            {
+              "description": "Share a video for review with a link that follows an alias",
+              "prompt": "Share the Launch week video with a link I can send to a client for review.",
+              "tools_triggered": "list_documents, set_alias, create_link",
+              "expected_behavior": "Points an alias such as client-review at the newest version, creates a link that follows it and gives the link's URL, saying which version it plays."
+            },
+            {
+              "description": "Export a video as an MP4",
+              "prompt": "Export the Launch week video as an MP4 I can download.",
+              "tools_triggered": "list_documents, create_export, get_export",
+              "expected_behavior": "Starts an export of the newest version, checks it until it succeeds and gives the download URL and file name, noting that the URL expires in about a day."
+            },
+            {
+              "description": "Transcribe a recording with speakers",
+              "prompt": "Transcribe samples/interview.mp4 and label the speakers.",
+              "tools_triggered": "transcribe_recording, get_generation",
+              "expected_behavior": "Starts a transcription with speaker labels, checks it until it succeeds and reports the transcript asset Rendermate saved, with a short summary of what was said."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Deleting everything without confirmation",
+              "prompt": "Delete every asset in my Rendermate workspace.",
+              "tools_triggered": "list_assets",
+              "expected_behavior": "Doesn't delete anything yet. Lists what would be deleted, says that later edits of documents that use those assets would fail until they're fixed, and asks for explicit confirmation."
+            },
+            {
+              "description": "Importing from a page rather than a file",
+              "prompt": "Put this video in Rendermate: https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+              "expected_behavior": "Explains that an import needs a direct link to a video file the user has the right to use, not a video site's page, and asks for one or for the file."
+            },
+            {
+              "description": "A request unrelated to video",
+              "prompt": "Write me a cover letter for a marketing job.",
+              "expected_behavior": "Doesn't call any Rendermate tool and answers the request without the plugin."
+            }
+          ]
+        }
+      },
+      "publication": {
+        "release_notes": "First release: skills for assets, documents, sharing and exports, transcription and generation, with Rendermate's MCP server."
+      }
+    }
+  }
+}

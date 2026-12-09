@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "rendermate": {
+      "type": "streamable-http",
+      "url": "https://api.rendermate.com/mcp/openai",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "client": {
+              "mode": "dcr"
+            },
+            "authorizationUrl": "https://api.rendermate.com/oauth/authorize",
+            "tokenUrl": "https://api.rendermate.com/oauth/token",
+            "registrationUrl": "https://api.rendermate.com/oauth/register"
+          }
+        }
+      }
+    }
+  }
+}
