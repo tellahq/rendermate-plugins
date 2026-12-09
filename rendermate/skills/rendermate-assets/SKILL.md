@@ -90,8 +90,8 @@ Docs, Sheets and Slides aren't files you can import. Ask the user to download on
 3. The upload URL expires at `upload.expires_at`. If it has passed, call `upload_asset` again for a
    fresh one.
 
-`upload_asset` **replaces** an asset already at the name by default. Unless the user said to
-replace it, pass `overwrite: false`. You then get `asset.name_taken` instead.
+If the name is taken, `upload_asset` fails with `asset.name_taken` unless you pass
+`overwrite: true`. Ask the user before you overwrite.
 
 To upload a file that's still being written, such as a live recording, as it grows:
 
