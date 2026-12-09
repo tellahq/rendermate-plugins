@@ -26,8 +26,10 @@ Rendermate saves what the model makes as new assets in the workspace.
 
 You can also pass every tool `model`, whose schema lists the choices (the first is the default),
 the model's params as their own arguments, and `output`, `overwrite` and `project_id`. Read the
-tool's schema for the exact params. Don't guess them. A `voice` is an ID: use one the schema or
-the user gives, copied exactly, never one recalled from memory.
+tool's schema for the exact params. Don't guess them. A `voice` is an ID: use one the schema, `get_model`
+or the user gives, copied exactly, never one recalled from memory. Where your tools have
+`get_model`, it lists a speech model's voices, and its `voice_search`, such as `warm british
+narrator`, finds others.
 
 If your tool list has `create_generation` instead of these tools, pick a model with `list_models`
 and `get_model`, and pass the same inputs and params to `create_generation`.
