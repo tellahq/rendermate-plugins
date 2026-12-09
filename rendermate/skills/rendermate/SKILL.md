@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers working in Rendermate through its MCP server, with get_account, get_credits, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, transcribe_recording, measure_audio, measure_video, get_generation, create_project and list_projects. It says which workspace you act in, which tool fits which goal, how lists, errors, long-running calls and credits work, and which Rendermate skill to load next. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or when a Rendermate tool returns an error you need to interpret.
+description: Covers working in Rendermate through its MCP server, with get_account, get_credits, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, transcribe_recording, measure_audio, measure_video, or create_generation where it's offered, get_generation, create_project and list_projects. It says which workspace you act in, which tool fits which goal, how lists, errors, long-running calls and credits work, and which Rendermate skill to load next. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or when a Rendermate tool returns an error you need to interpret.
 ---
 
 # Working in Rendermate
@@ -45,8 +45,8 @@ Everything lives in one **workspace**:
 | Watch the video while you make or edit it (the default) | `create_preview` | `rendermate-sharing` |
 | Share or embed a finished video | `create_link` (and `set_alias`) | `rendermate-sharing` |
 | Download or upload a file, or send it as one (only when they ask) | `create_export`, then `get_export` | `rendermate-sharing` |
-| Transcribe a recording | `transcribe_recording` | `rendermate-transcription` |
-| Measure a recording or video to edit from data: loudness, silences, speech, beats, shots, faces, on-screen text | `measure_audio`, `measure_video` | this skill |
+| Transcribe a recording | `transcribe_recording`, or `create_generation` | `rendermate-transcription` |
+| Measure a recording or video to edit from data: loudness, silences, speech, beats, shots, faces, on-screen text | `measure_audio`, `measure_video`, or `create_generation` | this skill |
 | Keep work apart | `create_project`, `list_projects` | this skill |
 
 Before you start that kind of work, load the skill in the last column.
@@ -60,6 +60,16 @@ guessing. `measure_audio` and `measure_video` run an analysis model, such as
 with `get_generation`, then read the file from `get_asset`'s `download_url`. Every time in it is
 seconds of the source, and its `$schema` URL describes every field. Each call is billed per minute
 of the range, so pass `start` and `end` for the part you need, and keep the file to read again.
+
+If your tools have `create_generation` instead of `measure_audio`, `measure_video` and
+`transcribe_recording`, pass it the `model`, the asset in `inputs` with the role the model names
+(`source` for an analysis model, `audio` for a transcription), and the rest in `params`.
+`list_models` with `kind` `audio_analysis`, `video_analysis` or `transcription` lists the models,
+and `get_model` gives each one's input roles and params.
+
+To balance a voice-over and music, measure each asset's loudness with `rendermate/audio-levels`
+and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor`. Don't
+export the document to listen to the mix: the user hears it in the preview.
 
 ## Show a preview while you work
 
@@ -93,7 +103,7 @@ export.
 
 ## Calls that finish in the background
 
-`import_asset`, `create_export` and every generation tool, such as `transcribe_recording`, return
+`import_asset`, `create_export` and every generation tool, such as `transcribe_recording` or `create_generation`, return
 at once with an import, export or generation that's still running. Check it with `get_import`,
 `get_export` or `get_generation` until its status is final:
 

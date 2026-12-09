@@ -45,7 +45,9 @@ export default (
   colors are `"#rrggbb"` / `"#rrggbbaa"`, angles are `Doc.deg(45)` / `Doc.rad(…)`, frame rates are
   numbers or fractions (`30`, `30000 / 1001`).
 - **Node IDs and `common`:** every node needs a unique `id` without `/`. `common.start` and
-  `common.duration` are in seconds on the parent's clock and cannot exceed `canvas.duration`.
+  `common.duration` are in seconds on the enclosing composition's clock (the canvas's, or a
+  `composition`'s own) and cannot exceed `canvas.duration`. A `group` keeps that clock: its
+  children's `start` is not counted from the group's.
   `common.order` sets sibling paint order (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`;
   `a` takes 1 digit, `b` 2, `c` 3). Omit `order` on `<audio>` nodes and `<sequence>` children.
 - **Assets:** upload with `upload_asset` or import with `import_asset` first; `uri` is always
@@ -97,7 +99,8 @@ A video or image. A video is silent without `audio`:
 <media id="clip" common={{start: 0, duration: 4, order: "a1"}} assetId="intro" destination={{x: 0, y: 0, width: 1920, height: 1080}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
 ```
 
-A group, whose children's times use the group's clock:
+A group, whose children's times are on the same clock as the group's, not counted from its
+`start`, so this circle shows from 1 to 3 seconds:
 
 ```jsx
 <group id="cards" common={{start: 1, duration: 3, order: "a4", opacity: 0.9}}><shape id="pip" common={{start: 1, duration: 2, order: "a0"}} geometry={{type: "circle", center: {x: 200, y: 200}, radius: 40}} paint={{style: "fill", source: {type: "solid", color: "#ffffff"}}} /></group>

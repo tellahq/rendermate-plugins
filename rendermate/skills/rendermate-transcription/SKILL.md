@@ -1,6 +1,6 @@
 ---
 name: rendermate-transcription
-description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with transcribe_recording, get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
+description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with transcribe_recording (or create_generation where it's offered), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
 ---
 
 # Transcribing with Rendermate
@@ -12,7 +12,10 @@ transcript as a new asset, `transcript.json`.
 
 1. **Have the recording as an asset.** If it isn't one yet, import or upload it first (see the
    `rendermate-assets` skill). You can pass a video file, and the model transcribes its sound.
-2. **Start it.** Call `transcribe_recording` with:
+2. **Start it.** Call `transcribe_recording` with the arguments below. If your tools have
+   `create_generation` instead, call it with a `model` that `list_models` lists with `kind`
+   `transcription`, the recording in `inputs` with the role `audio`, `output`, and the rest in
+   `params`:
    - `audio`: the recording's asset name
    - `speakers: true` for an interview, meeting or anything with more than one voice, and
      `speakers_expected` when the user says how many
