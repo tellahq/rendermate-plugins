@@ -131,7 +131,8 @@ Hand the token to the page's code, never to an end user in chat.
 - `get_asset` gives an asset's size, content type, SHA-256, `width` and `height` (images and
   videos), `duration` (video and sound), what made it (`source`, such as a generation or an
   import) and a `download_url` that expires soon.
-- `move_asset` renames an asset, or moves a folder when both `from` and `to` end in `/`.
+- `move_asset` renames an asset, or moves a folder when both `from` and `to` end in `/`. It moves
+  up to 500 of a folder's assets a call; while `more` is true, call it again with the same names.
   Documents keep pointing at the old name. Their committed versions keep playing, but the next
   edit fails with `document.asset_not_found` until you update the name with `edit_document`.
   Before a move, look for `asset://<name>` in the documents you know of (`get_document`). If you
