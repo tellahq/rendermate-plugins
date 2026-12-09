@@ -106,6 +106,24 @@ at once with an import, export or generation that's still running. Check it with
   organization would pay for both.
 - When it fails, its `error` says why. Report it in plain words.
 
+## Sandboxes
+
+A sandbox is a remote browser, or with `type` `macos`, `linux` or `windows` a whole desktop, for
+showing websites and apps in videos. The user pays for every second it runs.
+
+1. Call `start_sandbox` with `wait: true`. For an app the desktop doesn't have, pass a `setup`
+   script that installs it, and `cache` listing what it installs, so the next sandbox with the same
+   setup restores it instead of running the script.
+2. Drive a browser with `browser_navigate`, `browser_snapshot`, `browser_click` and
+   `browser_type`, or from code at its `cdp_url` with Playwright (`connectOverCDP`), Puppeteer or
+   any CDP client. Drive a desktop with `desktop_open`, `desktop_screenshot`, `desktop_click`,
+   `desktop_type`, `desktop_press_key`, `desktop_scroll` and `desktop_drag`, at points on the
+   screenshot.
+3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`. Both
+   save their files as assets in the sandbox's folder.
+4. Call `stop_sandbox` when you're done. Otherwise it stops itself after `timeout` (1 hour by
+   default), or after `idle_timeout` unused (10 minutes by default).
+
 ## Credits
 
 The user's organization pays credits for renders (frames, filmstrips, link playback and exports),

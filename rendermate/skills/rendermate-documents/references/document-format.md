@@ -36,7 +36,11 @@ export default (
 );
 ```
 
-- **Keep `schemaVersion`** at the value in the document you read.
+- **Keep `schemaVersion`** at the value in the document you read. A new document names it, and
+  sets every `canvas` field, even when it only has sound, where width and height draw nothing.
+- **Frame rate:** set `canvas.frameRate` to the frame rate of the video clips the document shows,
+  such as 24 for clips from `create_generation`'s video models. A clip at another rate repeats or
+  skips frames and stutters.
 - **Units:** times are seconds (or fractions like `1 / 30`), positions are pixels from top-left,
   colors are `"#rrggbb"` / `"#rrggbbaa"`, angles are `Doc.deg(45)` / `Doc.rad(…)`, frame rates are
   numbers or fractions (`30`, `30000 / 1001`).
@@ -47,13 +51,116 @@ export default (
 - **Assets:** upload with `upload_asset` or import with `import_asset` first; `uri` is always
   `asset://…`, never an HTTP or `data:` URL (`document.media_not_asset`). Video and audio go in
   `media`; stills go in `images`; fonts go in `fonts` (built-in variable fonts use
-  `source: {type: "host", hostId: "font/…"}`; see `edit_document` for all 20 IDs). Each version pins
+  `source: {type: "host", hostId: "font/…"}`; the next section lists all 20). Each version pins
   the asset content at commit time.
-- **Animation and reuse:** keyframe any animatable number or color with
-  `Doc.keys([seconds, value, easing?], …)` timed from the node's start. Use `const` declarations,
-  named/function curves, `<Composition>` components, `<repeat count={…} stagger={…}>`, and `.map`
-  to avoid duplicating nodes; constants and `.map` expand when saved, so copy `old_text` from a
-  fresh `get_document`. Loops, `let` and imports are rejected.
+- **Animation and reuse:** keyframe curves, constants, components, `<repeat>` and `.map` (see
+  "Animation and reuse" below) expand when saved, so copy `old_text` from a fresh `get_document`.
+
+## Writing each kind of node
+
+Every example here is valid as written. Declare assets before `export default`:
+
+```jsx
+export const assets = {
+  fonts: [{id: "inter", family: "Inter", weight: 700, style: "normal", source: {type: "uri", uri: "asset://brand/Inter-Bold.ttf"}}],
+  images: [{id: "logo", source: {type: "uri", uri: "asset://brand/logo.png"}}],
+  media: [{id: "intro", source: {type: "uri", uri: "asset://launch/intro.mp4"}}],
+};
+```
+
+Built-in variable fonts need no upload; write `source: {type: "host", hostId: "font/inter"}`:
+font/archivo (Archivo), font/barlow (Barlow), font/caveat (Caveat), font/dm-sans (DM Sans),
+font/figtree (Figtree), font/inter (Inter), font/lora (Lora), font/merriweather (Merriweather),
+font/montserrat (Montserrat), font/nunito-sans (Nunito Sans), font/open-sans (Open Sans),
+font/oswald (Oswald), font/playfair-display (Playfair Display), font/poppins (Poppins),
+font/raleway (Raleway), font/roboto (Roboto), font/roboto-flex (Roboto Flex),
+font/roboto-mono (Roboto Mono), font/source-sans-3 (Source Sans 3),
+font/space-grotesk (Space Grotesk).
+
+A background, a shape and a text:
+
+```jsx
+<fill id="bg" common={{order: "a0"}} paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
+```
+
+```jsx
+<shape id="dot" common={{start: 0, duration: 3, order: "a2"}} geometry={{type: "circle", center: {x: 960, y: 540}, radius: 100}} paint={{style: "fill", source: {type: "solid", color: "#ffd84d"}}} />
+```
+
+```jsx
+<text id="title" common={{start: 0, duration: 3, order: "a3", opacity: fadeIn}} content={{type: "paragraph", text: "Hello world", position: {x: 120, y: 860}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} />
+```
+
+A video or image. A video is silent without `audio`:
+
+```jsx
+<media id="clip" common={{start: 0, duration: 4, order: "a1"}} assetId="intro" destination={{x: 0, y: 0, width: 1920, height: 1080}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
+```
+
+A group, whose children's times use the group's clock:
+
+```jsx
+<group id="cards" common={{start: 1, duration: 3, order: "a4", opacity: 0.9}}><shape id="pip" common={{start: 1, duration: 2, order: "a0"}} geometry={{type: "circle", center: {x: 200, y: 200}, radius: 40}} paint={{style: "fill", source: {type: "solid", color: "#ffffff"}}} /></group>
+```
+
+Vector graphics are SVG written between the tags of an `svg` node, with `schemaVersion={27}` on
+the timeline. It draws SVG's shapes, paths, groups, text, gradients, patterns, masks, clip paths,
+markers, filters, `use` and `style`. Any attribute or text animates when its value is
+`Doc.keys(…)`, an expression, or a string joined with one; SVG's own `animate` elements are not
+read. `get_document_reference` with `name: "svg"` has the rest.
+
+```jsx
+<svg id="badge" common={{start: 0, duration: 3, order: "a7"}} destination={{x: 660, y: 240, width: 600, height: 600}} viewBox="0 0 100 100"><circle cx={50} cy={50} r={Doc.keys([0, 10], [1, 45])} fill="#ffd84d" /><path d="M30 52 L45 66 L72 36" fill="none" stroke="#10233f" strokeWidth={6} transform={"rotate(" + time * 90 + " 50 50)"} /></svg>
+```
+
+Sound. Sound files live in `media`, and `gain` 1 is the original amplitude:
+
+```jsx
+<audio id="music" common={{start: 0, duration: 6}} assetId="intro" sourceIn={2} gain={Doc.keys([0, 0], [1, 0.8], [4, 0.8], [6, 0])} />
+```
+
+Every sound node (`audio`, `tone`, `media`'s `audio`, `sequence`, `composition`) also takes `pan`,
+`mute` and `effects`, the 9 audio effects: `limiter`, `compressor` (with a sidechain `key` for
+ducking), `parametricEq`, `shelfEq`, `filter`, `reverb`, `delay`, `chorus` and `vibratoTremolo`.
+They run in `order` before `gain` and `pan`. `get_document_reference` with
+`name: "audio_effects"` shows loudness, limiting and ducking chains.
+
+## Animation and reuse
+
+Animate any number or color with `Doc.keys([seconds, value, easing?], …)`, timed from the node's
+start, with strictly increasing times. The easings are `linear`, `hold`, and `easeIn`, `easeOut`
+or `easeInOut` followed by `Sine`, `Quad`, `Cubic`, `Expo` or `Back`. Before `export default`,
+declare named curves, function curves, constants and components:
+
+```jsx
+const fadeIn = Doc.keys([0, 0, "easeOutCubic"], [0.6, 1]);
+```
+
+```jsx
+const pulse = (t, speed) => 0.5 + 0.5 * sin(t * speed);
+```
+
+```jsx
+const BRAND = "#10233f"; const WORDS = ["Plan", "Record"];
+```
+
+```jsx
+function Label({text = "Label", y = 0}) { return (<Composition id="label" duration={3} width={1920} height={1080}><text id="t" common={{start: 0, duration: 3, order: "a0", opacity: Doc.keys([0, 0], [0.6, 1]), transform: {translateY: y}}} content={{type: "paragraph", text: text, position: {x: 120, y: 100}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} /></Composition>); }
+```
+
+Repeat a node or component 1 to 1024 times with `repeat`, or make one for each item of a list
+with `.map`:
+
+```jsx
+<repeat id="dots" common={{start: 0, duration: 3, order: "a5"}} count={8} stagger={0.1}><shape common={{duration: 2, opacity: pulse(time, 2)}} geometry={{type: "circle", center: {x: 200 + index() * 120, y: 540}, radius: 16}} paint={{style: "fill", source: {type: "solid", color: BRAND}}} /></repeat>
+```
+
+```jsx
+{WORDS.map((word, index) => (<Label id={"word-" + index} common={{start: index * 2, duration: 3, order: "c" + String(index).padStart(3, "0")}} text={word} y={400} />))}
+```
+
+Constants and `.map` expand when saved; loops, `let` and imports are rejected. Add batches of
+nodes to a big document by replacing `  </timeline>`.
 
 ## Key gotchas
 
