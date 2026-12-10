@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "rendermate",
   "version": "1.0.0",
-  "description": "Make, edit, host and share videos in a Rendermate workspace: put assets in it, edit videos as versioned documents, check frames, share links and embeds, export MP4 and M4A files, transcribe recordings and generate clips, voice-overs, music and cutouts.",
+  "description": "Make, edit, host and share videos in a Rendermate workspace: put files in it, edit videos as versioned documents, check frames, share links and embeds, export MP4 and M4A files, transcribe recordings and generate clips, voice-overs, music and cutouts.",
   "author": {
     "name": "Rendermate",
     "email": "support@rendermate.com",
@@ -26,7 +26,7 @@
         "developerName": "Rendermate",
         "category": "Creativity",
         "capabilities": [
-          "Import and organize assets",
+          "Import and organize files",
           "Edit videos as versioned documents",
           "Render still frames to check an edit",
           "Share links and embeds",
@@ -105,7 +105,7 @@
         }
       },
       "publication": {
-        "release_notes": "First release: skills for assets, documents, sharing and exports, transcription and generation, with Rendermate's MCP server."
+        "release_notes": "First release: skills for files, documents, sharing and exports, transcription and generation, with Rendermate's MCP server."
       }
     }
   }

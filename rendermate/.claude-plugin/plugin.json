@@ -2,7 +2,7 @@
   "name": "rendermate",
   "displayName": "Rendermate",
   "version": "1.0.0",
-  "description": "A video rendering API with AI video generation, audio, storage and playback behind one API key, and an MCP server so Claude, Cursor and other agents can make and edit video. With this plugin, Claude puts assets in a workspace, edits videos as versioned documents, checks frames, shares links and embeds, exports MP4 and M4A files and transcribes recordings.",
+  "description": "A video rendering API with AI video generation, audio, storage and playback behind one API key, and an MCP server so Claude, Cursor and other agents can make and edit video. With this plugin, Claude puts files in a workspace, edits videos as versioned documents, checks frames, shares links and embeds, exports MP4 and M4A files and transcribes recordings.",
   "author": {
     "name": "Rendermate",
     "email": "support@rendermate.com",

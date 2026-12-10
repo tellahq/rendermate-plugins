@@ -34,7 +34,7 @@ to `api.rendermate.com`, and Rendermate carries them out in your workspace. File
 to Rendermate's storage through upload URLs that Rendermate gives the model. Rendermate downloads
 imports from the URL you give. For a transcription, Rendermate sends the recording's audio to the
 transcription provider the model uses. In ChatGPT and Codex, Rendermate sends a generation's
-prompt and input assets to the model's provider.
+prompt and input files to the model's provider.
 
 Your organization pays Rendermate credits for rendering, playback, storage, transcription and
 generation.

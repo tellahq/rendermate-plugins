@@ -23,7 +23,7 @@ browser and pick the workspace it works in. To connect with an API key instead, 
 
 | Folder | What it is |
 | --- | --- |
-| `rendermate/` | The plugin: the MCP server's address and the skills for assets, documents, sharing and exports, and transcription |
+| `rendermate/` | The plugin: the MCP server's address and the skills for files, documents, sharing and exports, and transcription |
 | `rendermate-generation/` | A skill for AI video, voice-overs, sound effects, music and dubbing, which the plugin for ChatGPT and Codex carries |
 | `.claude-plugin/marketplace.json` | The Claude Code marketplace that lists the plugin |
 | `build` | Builds the plugin's ZIP packages |
