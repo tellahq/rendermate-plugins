@@ -134,7 +134,7 @@ markers, filters, `use` and `style`. Any attribute or text animates when its val
 read. `get_rmate_reference` with `name: "svg"` has the rest.
 
 ```jsx
-<svg id="badge" common={{start: 0, duration: 3, order: "a7"}} destination={{x: 660, y: 240, width: 600, height: 600}} viewBox="0 0 100 100"><circle cx={50} cy={50} r={Doc.keys([0, 10], [1, 45])} fill="#ffd84d" /><path d="M30 52 L45 66 L72 36" fill="none" stroke="#10233f" strokeWidth={6} transform={"rotate(" + time * 90 + " 50 50)"} /></svg>
+<svg id="badge" common={{start: 0, duration: 3, order: "a7"}} destination={{x: 660, y: 240, width: 600, height: 600}} viewBox="0 0 100 100"><circle cx={50} cy={50} r={Doc.keys([0, 10], [1, 45])} fill="#ffd84d" /><path d="M30 52 L45 66 L72 36" fill="none" stroke="#10233f" strokeWidth={6} transform={`rotate(${Doc.exp.time() * 90} 50 50)`} /></svg>
 ```
 
 Sound. Sound files live in `media`, and `gain` 1 is the original amplitude:
@@ -153,7 +153,9 @@ They run in the order they're written, before `gain` and `pan`. `get_rmate_refer
 
 Animate any number or color with `Doc.keys([seconds, value, easing?], …)`, timed from the node's
 start, with strictly increasing times. The easings are `linear`, `hold`, and `easeIn`, `easeOut`
-or `easeInOut` followed by `Sine`, `Quad`, `Cubic`, `Expo` or `Back`. Before `export default`,
+or `easeInOut` followed by `Sine`, `Quad`, `Cubic`, `Expo` or `Back`. Expressions use standard JS
+operators, `Math.*`, and `Doc.exp.*` (`Doc.exp.time()`, `Doc.exp.canvas.width`, `Doc.exp.index()`,
+`Doc.exp.numLayers()`, `Doc.exp.clamp(…)`, `Doc.exp.mod(…)`, etc.). Before `export default`,
 declare named curves, function curves, constants and components:
 
 ```jsx
@@ -161,7 +163,7 @@ const fadeIn = Doc.keys([0, 0, "easeOutCubic"], [0.6, 1]);
 ```
 
 ```jsx
-const pulse = (t, speed) => 0.5 + 0.5 * sin(t * speed);
+const pulse = (t, speed) => 0.5 + 0.5 * Math.sin(t * speed);
 ```
 
 ```jsx
@@ -176,7 +178,7 @@ Repeat a node or component 1 to 1024 times with `repeat`, or make one for each i
 with `.map`:
 
 ```jsx
-<repeat id="dots" common={{start: 0, duration: 3, order: "a5"}} count={8} stagger={0.1}><shape common={{duration: 2, opacity: pulse(time, 2)}} geometry={{type: "circle", center: {x: 200 + index() * 120, y: 540}, radius: 16}} paint={{style: "fill", source: {type: "solid", color: BRAND}}} /></repeat>
+<repeat id="dots" common={{start: 0, duration: 3, order: "a5"}} count={8} stagger={0.1}><shape common={{duration: 2, opacity: pulse(Doc.exp.time(), 2)}} geometry={{type: "circle", center: {x: 200 + Doc.exp.index() * 120, y: 540}, radius: 16}} paint={{style: "fill", source: {type: "solid", color: BRAND}}} /></repeat>
 ```
 
 ```jsx
