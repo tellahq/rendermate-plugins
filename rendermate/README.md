@@ -18,7 +18,7 @@ With it, the model can:
 
 In Claude, the plugin connects to `https://api.rendermate.com/mcp/anthropic`, where Rendermate
 offers only its transcription and measurement models, each with its own tool, such as
-`create_generation__elevenlabs__scribe-v2` and `create_generation__rendermate__audio-levels`. In
+`create_generation__elevenlabs__scribe_v2` and `create_generation__rendermate__audio_levels`. In
 ChatGPT and Codex, it connects to `https://api.rendermate.com/mcp/openai`, with a tool for each
 model.
 

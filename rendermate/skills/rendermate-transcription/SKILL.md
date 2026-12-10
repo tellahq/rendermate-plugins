@@ -1,6 +1,6 @@
 ---
 name: rendermate-transcription
-description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with a transcription model's own tool (create_generation__elevenlabs__scribe-v2, create_generation__assemblyai__universal-2 or create_generation__nvidia__parakeet-tdt-0_6b-v3), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
+description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with a transcription model's own tool (create_generation__elevenlabs__scribe_v2, create_generation__assemblyai__universal_2 or create_generation__nvidia__parakeet_tdt_0_6b_v3), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
 ---
 
 # Transcribing with Rendermate
@@ -12,9 +12,9 @@ transcript as a new asset, `transcript.json`.
 
 1. **Have the recording as an asset.** If it isn't one yet, import or upload it first (see the
    `rendermate-assets` skill). You can pass a video file, and the model transcribes its sound.
-2. **Start it.** Call `create_generation__elevenlabs__scribe-v2` with the arguments below.
-   `create_generation__assemblyai__universal-2` and
-   `create_generation__nvidia__parakeet-tdt-0_6b-v3` take the same ones:
+2. **Start it.** Call `create_generation__elevenlabs__scribe_v2` with the arguments below.
+   `create_generation__assemblyai__universal_2` and
+   `create_generation__nvidia__parakeet_tdt_0_6b_v3` take the same ones:
    - `audio`: the recording's asset name
    - `speakers: true` for an interview, meeting or anything with more than one voice, and
      `speakers_expected` when the user says how many

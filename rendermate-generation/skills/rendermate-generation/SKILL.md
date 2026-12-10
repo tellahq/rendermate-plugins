@@ -1,31 +1,42 @@
 ---
 name: rendermate-generation
-description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with each model's own tool (create_generation__<author>__<model>, such as create_generation__bytedance__seedance-2_5), get_generation, list_generations, cancel_generation, get_frame and get_asset, and list_models and get_model where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, fix eye contact, or measure a recording or video to edit from data: its loudness, silences and pauses, speech, beats, shots, black frames, faces, on-screen text, lip sync, or a moment that matches a description.
+description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with each model's own tool (create_generation__<author>__<model>, such as create_generation__bytedance__seedance_2_5), get_generation, list_generations, cancel_generation, get_frame and get_asset, and list_models and get_model where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, fix eye contact, or measure a recording or video to edit from data: its loudness, silences and pauses, speech, beats, shots, black frames, faces, on-screen text, lip sync, or a moment that matches a description.
 ---
 
 # Generating with Rendermate
 
 Each model has its own tool, named `create_generation__` and the model's ID, with `/` written
-`__` and `.` written `_`: `bytedance/seedance-2.5` is `create_generation__bytedance__seedance-2_5`.
+`__` and `.` and `-` written `_`: `bytedance/seedance-2.5` is `create_generation__bytedance__seedance_2_5`.
 You pass a tool the assets it works on by their names, and Rendermate saves what the model makes
 as new assets in the workspace. Your tool list shows which models your connection offers; the
 first one listed for a need below is the one to use unless the user asks for another.
 
 | The user wants | Tools | Inputs |
 | --- | --- | --- |
-| A video clip | `create_generation__bytedance__seedance-2_5`, `…seedance-2_0`, `…seedance-2_0-fast`, `…seedance-2_0-mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
-| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano-banana-3`, `create_generation__openai__gpt-image-2_6`, `…gpt-image-2_6-flare`, `create_generation__bytedance__seedream-5_5` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` on Nano Banana 3 only (declare each `font-family` the SVG names in the document's `fonts`, or its text draws nothing) |
-| A voice-over | `create_generation__elevenlabs__v4`, `…v4-turbo`, `…v3`, `…flash-v2_5`, `create_generation__google__gemini-3_8-flash-tts`, `…gemini-3_8-lite-tts`, `create_generation__assemblyai__tts-1` | `prompt` (the text to speak), `voice`, and for Gemini a `style` such as `calm and warm` |
-| A sound effect | `create_generation__elevenlabs__sound-effects-v3` | `prompt` |
-| Music | `create_generation__elevenlabs__music-v2_5` | `prompt` |
-| A recording in another voice | `create_generation__elevenlabs__voice-changer` | `audio`, `voice` |
-| Clean speech without noise or echo | `create_generation__elevenlabs__voice-isolator`, `create_generation__texel__studio-voice`, `create_generation__sarulab__sidon-v0_1` | `audio` |
-| A recording in another language | `create_generation__elevenlabs__dubbing-v2` | `source`, `target_language` |
+<<<<<<< HEAD
+| A video clip | `create_generation__bytedance__seedance_2_5`, `…seedance_2_0`, `…seedance_2_0_fast`, `…seedance_2_0_mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
+| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano_banana_3`, `create_generation__openai__gpt_image_2_6`, `…gpt_image_2_6_flare`, `create_generation__bytedance__seedream_5_5` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` on Nano Banana 3 only (declare each `font-family` the SVG names in the document's `fonts`, or its text draws nothing) |
+| A voice-over | `create_generation__elevenlabs__v4`, `…v4_turbo`, `…v3`, `…flash_v2_5`, `create_generation__google__gemini_3_8_flash_tts`, `…gemini_3_8_lite_tts`, `create_generation__assemblyai__tts_1` | `prompt` (the text to speak), `voice`, and for Gemini a `style` such as `calm and warm` |
+| A sound effect | `create_generation__elevenlabs__sound_effects_v3` | `prompt` |
+| Music | `create_generation__elevenlabs__music_v2_5` | `prompt` |
+| A recording in another voice | `create_generation__elevenlabs__voice_changer` | `audio`, `voice` |
+| Clean speech without noise or echo | `create_generation__elevenlabs__voice_isolator`, `create_generation__texel__studio_voice`, `create_generation__sarulab__sidon_v0_1` | `audio` |
+| A recording in another language | `create_generation__elevenlabs__dubbing_v2` | `source`, `target_language` |
+=======
+| A video clip | `create_generation__bytedance__seedance_2_5`, `…seedance_2_0`, `…seedance_2_0_fast`, `…seedance_2_0_mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
+| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano_banana_3` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` (declare each `font-family` the SVG names in the document's `fonts`, or its text draws nothing) |
+| A voice-over | `create_generation__elevenlabs__v4`, `…v4_turbo`, `…v3`, `…flash_v2_5`, `create_generation__assemblyai__tts_1` | `prompt` (the text to speak), `voice` |
+| A sound effect | `create_generation__elevenlabs__sound_effects_v3` | `prompt` |
+| Music | `create_generation__elevenlabs__music_v2_5` | `prompt` |
+| A recording in another voice | `create_generation__elevenlabs__voice_changer` | `audio`, `voice` |
+| Clean speech without noise or echo | `create_generation__elevenlabs__voice_isolator`, `create_generation__texel__studio_voice`, `create_generation__sarulab__sidon_v0_1` | `audio` |
+| A recording in another language | `create_generation__elevenlabs__dubbing_v2` | `source`, `target_language` |
+>>>>>>> 5265b4f (MCP: model tools named with underscores only, and old names still answer)
 | People cut out of an image or a video | `create_generation__bytedance__rvm` | `source` (an image or a video) |
-| Picked objects cut out | `create_generation__meta__sam-2_1-small` | `source`, `picks` |
-| The speaker looking at the camera | `create_generation__texel__eye-contact` | `source` (a video) |
-| Measurements of a sound: loudness, levels, silences, speech, beats | `create_generation__rendermate__audio-levels` and the other audio analysis models below | `source` (audio or a video), and optionally `start`, `end` |
-| Measurements of a video: shots, black or frozen frames, faces, on-screen text, lip sync, a moment matching a `prompt` | `create_generation__transnet__transnet-v2` and the other video analysis models below | `source` (a video), and optionally `start`, `end` |
+| Picked objects cut out | `create_generation__meta__sam_2_1_small` | `source`, `picks` |
+| The speaker looking at the camera | `create_generation__texel__eye_contact` | `source` (a video) |
+| Measurements of a sound: loudness, levels, silences, speech, beats | `create_generation__rendermate__audio_levels` and the other audio analysis models below | `source` (audio or a video), and optionally `start`, `end` |
+| Measurements of a video: shots, black or frozen frames, faces, on-screen text, lip sync, a moment matching a `prompt` | `create_generation__transnet__transnet_v2` and the other video analysis models below | `source` (a video), and optionally `start`, `end` |
 
 Each tool also takes its model's params as their own arguments, and `output` and `overwrite`.
 Read the tool's schema for the exact params. Don't guess them. A `voice` is an ID: use one the
@@ -60,7 +71,7 @@ place things from data instead of guessing. Pick the model's tool for what you n
 `rendermate/audio-levels` for loudness and silences, `snakers4/silero-vad` for speech,
 `rendermate/beats` for beats, `transnet/transnet-v2` for shots, `opencv/yunet` for faces,
 `paddlepaddle/pp-ocrv4` for on-screen text or `google/siglip-base` with a `prompt` to find a
-moment, whose tools are `create_generation__rendermate__audio-levels` and so on.
+moment, whose tools are `create_generation__rendermate__audio_levels` and so on.
 The file's `$schema` URL describes its fields, as does `get_model` where your tools have it. When
 it succeeds, read the file from `get_asset`'s
 `download_url`. Every time in it is seconds of the source. Each call is billed per minute of the
