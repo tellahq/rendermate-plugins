@@ -1,10 +1,9 @@
 # The Rendermate document format, for editing
 
-`get_file` returns a `.rmate` composition as JSX, and `upload_file` and `edit_file` take it. The
-comment at the top of every `get_file` result explains the notation. For the exact JSX
-attributes, defaults and fields of any of the 23 node tags, 50 visual effects, 9 audio effects or
-nested types, call `get_rmate_reference` (omit `name` for the full index, or pass a tag, effect,
-category or type name). Full guides live at
+`get_file` returns a `.rmate` composition as JSX, and `upload_file` and `edit_file` take it. For
+the exact JSX attributes, defaults and fields of any of the 23 node tags, 50 visual effects, 9 audio
+effects or nested types, call `get_rmate_reference` (omit `name` for the full index, or pass a tag,
+effect, category or type name). Full guides live at
 [rendermate.com/docs/documents](https://rendermate.com/docs/documents).
 
 ## Looking up primitives
@@ -147,7 +146,7 @@ Sound. Sound files live in `media`, and `gain` 1 is the original amplitude:
 Every sound node (`audio`, `tone`, `media`'s `audio`, `sequence`, `composition`) also takes `pan`,
 `mute` and `effects`, the 9 audio effects: `limiter`, `compressor` (with a sidechain `key` for
 ducking), `parametricEq`, `shelfEq`, `filter`, `reverb`, `delay`, `chorus` and `vibratoTremolo`.
-They run in `order` before `gain` and `pan`. `get_rmate_reference` with
+They run in the order they're written, before `gain` and `pan`. `get_rmate_reference` with
 `name: "audio_effects"` shows loudness, limiting and ducking chains.
 
 ## Animation and reuse
@@ -191,7 +190,7 @@ nodes to a big document by replacing `  </timeline>`.
 
 - **Video sound:** `<media>` is silent unless you include `audio={{assetId: "…"}}`.
 - **Audio loudness and ducking:** any sound node (`<audio>`, `<tone>`, `<media audio={{…}}>`,
-  `<sequence>`, `<composition>`) takes `effects` running in `order` before `gain` and `pan`.
+  `<sequence>`, `<composition>`) takes `effects`, which run in the order they're written, before `gain` and `pan`.
   To raise quiet peaky voice without clipping, chain `compressor` (with `makeup`) then `limiter`
   (`ceiling: -1.5`). To duck music under speech, put a `compressor` with `key: {node: "<voice-id>"}`
   on the music track.

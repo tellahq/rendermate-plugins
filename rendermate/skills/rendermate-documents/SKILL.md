@@ -12,8 +12,7 @@ way. Each change is a **commit**, which makes a new numbered version (`1, 2, 3, 
 Every version stays until someone deletes the file. You can read, preview, share or fork any of them.
 
 Before writing or changing a `.rmate` file, read
-[the document format reference](references/document-format.md). The JSX `get_file` returns starts
-with a comment that explains the notation, and
+[the document format reference](references/document-format.md);
 [the document format](https://rendermate.com/docs/documents) has the rest.
 
 ## The edit loop
@@ -23,37 +22,37 @@ with a comment that explains the notation, and
    `import intro from "launch/intro.mp4";`, which it stores as `rmfile://<path>`. A `.rmate` file
    can import another `.rmate` file as a component with arguments: see the format reference's Templates.
 2. **Read before you write.** Find an existing video's path with `list_files`, then
-   call `get_file` (`latest` by default). It returns `content` (the JSX) and
-   `version`: that version is the `base_version` of your next edit, and your edits replace text in
-   that `content`.
+   call `get_file` (`latest` by default). It returns `content` a window of lines at a time,
+   each after its number and a tab, with `lines` (`from`, `to`, `total`): when `to` is less than
+   `total`, call it again with `offset` set to `to + 1`. Your edits replace text of those lines,
+   without their numbers.
 3. **Make one coherent change** with `edit_file`:
-   - `file` (path such as `launch/Q3 update.rmate` or ID `fil_…` / `doc_…`) and `base_version` (the version you read)
+   - `file` (path such as `launch/Q3 update.rmate` or ID `fil_…` / `doc_…`)
    - `message`: why you're making the change, in one line, such as `Shorten the intro to 4 seconds`
    - the change, one of:
      - `edits`: a list of `{"old_text", "new_text"}` replacements in the text you read, which
-       Rendermate applies in order. Prefer this. Each `old_text` must appear exactly once in the
-       text as it stands after the edits before it. To make it unique, include the node's `id="…"`
-       or the lines around it.
-     - `content`: the whole edited text, for large rewrites. Keep the `id` of every node you keep.
+       Rendermate applies in order to the newest version. Prefer this. Each `old_text` must appear
+       exactly once in the text as it stands after the edits before it. To make it unique, include
+       the node's `id="…"` or the lines around it.
+     - `content`: the whole edited text, for large rewrites, with `base_version`, the version you
+       read. Keep the `id` of every node you keep.
 4. **Look at the result.** Call `get_frame` at a moment the change affects (in seconds) and look
    at the image. To check motion, such as an entrance or a transition, call `get_filmstrip`,
    which shows many moments in one image. Check one or two frames, not every second.
-5. **Repeat** from step 2 for the next change, using the version `edit_file` returned.
+5. **Repeat** from step 2 for the next change.
 
 To start a new video, call `upload_file` with a `path` ending in `.rmate` (such as
 `launch/Q3 update.rmate`; no other file may have it), an optional one- or two-sentence `description`
 of at most 300 characters (Slack, X and iMessage show it when someone shares a link to the video)
-and, when you have it, the whole composition as `content`. Write a new `.rmate` file out whole,
-without `Doc.cut` or `Doc.more`. Without `content`, the composition starts empty: 10 seconds of
-1920×1080 at 30 fps. Read it, then fill it in with an edit. Later, you can change the description
-or path with `update_file` (without making a new version).
+and, when you have it, the whole composition as `content`. Without `content`, the composition starts
+empty: 10 seconds of 1920×1080 at 30 fps. Read it, then fill it in with an edit. Later, you can
+change the description or path with `update_file` (without making a new version).
 
 ### An example edit
 
 ```json
 {
   "file": "launch/Q3 update.rmate",
-  "base_version": 3,
   "message": "Retitle to Launch night and show it for 4 seconds",
   "edits": [
     {"old_text": "id=\"title\"\n      common={{start: 0, duration: 3,",
@@ -80,7 +79,7 @@ whole video, move its last keyframe's time.
 | `file.version_conflict` | Someone committed after your `base_version`. `newest_version` says which is newest. | Call `get_file` again, redo your change on what's there now and commit on the new version. Never resend the old edits unchanged, because they may undo the changes in the other commit. |
 | `jsx.edit.unmatched`, `file.edit_unmatched`, `file.edit_ambiguous` | An `old_text` isn't in the text, or is there more than once, after the edits before it. The message gives the lines it's on, or quotes the nearest match and says how it differs. | Change `old_text` to what the quoted lines have, or include the node's `id="…"` or more surrounding lines. If the file may have changed, read it again. |
 | `jsx.unreadable` | Rendermate can't read the JSX. The message shows every problem with its line and column, and `diagnostics` lists them, each with a `code`, `line`, `column`, `node_id` and `hint`. | Fix every one before sending again: write what each `hint` says at its line. For `edits`, the lines are those of the JSX after your edits, and `edit` says where in your `new_text`. |
-| `jsx.cut` | A `Doc.cut` or `...Doc.more` isn't where `get_file` printed it | Leave those where they are, or write the whole string or array in their place. |
+| `jsx.cut` | The JSX has a `Doc.cut` or `...Doc.more`, which a `.rmate` file's JSX never holds | Write the whole string or array in its place. |
 | `expression.too_large` | Your edit's expressions, such as `.map` calls and constants, expand into more than 8 MB of JSX | Write fewer expressions in one edit, or share a repeated part as a curve. |
 | `document.invalid` | Rendermate can't validate the `.rmate` composition. `diagnostics` lists each problem with its `code`, `message`, `hint` and location (`line` and `column` in the JSX, `node_id`, `asset_id` or a `pointer`). | Fix each named node or asset as its `hint` says. Change nothing else. The format reference lists the common codes. |
 | `file.media_not_file`, `file.media_not_found` | A source isn't `rmfile://<path>`, or no file has that path | Import or upload the file (see `rendermate-files`), or fix the path. |
