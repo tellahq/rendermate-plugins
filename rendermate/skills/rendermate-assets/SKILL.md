@@ -1,6 +1,6 @@
 ---
 name: rendermate-assets
-description: Covers getting files into a Rendermate workspace as assets and managing them, with request_files, request_recording, choose_assets, import_asset, get_import, search_connected_files, upload_asset, sync_assets, create_upload_token, list_assets, get_asset, move_asset and delete_asset, plus get_document and get_frame where they touch assets. Use when the user wants to upload, import, record, host, store, find, pick, download, rename, organize or delete video, audio, image or other files in Rendermate, or to let a browser or their own users upload recordings.
+description: Covers getting files into a Rendermate workspace as assets and managing them, with request_files, request_recording, choose_assets, import_asset, get_import, search_connected_files, upload_asset, sync_assets, create_upload_token, search_files, list_assets, get_asset, move_asset and delete_asset, plus get_document and get_frame where they touch assets. Use when the user wants to upload, import, record, host, store, find, pick, download, rename, organize or delete video, audio, image or other files in Rendermate, or to let a browser or their own users upload recordings.
 ---
 
 # Assets in Rendermate
@@ -125,6 +125,11 @@ Hand the token to the page's code, never to an end user in chat.
 
 ## Find, read and organize
 
+- `search_files` finds files by words in their paths, such as `intro final`, best match first,
+  across every folder or under `prefix`. Every word must appear in the path. Narrow it with
+  `kind` (`document`, `video`, `audio`, `image`, `text` or `other`) or `updated_after`; with only
+  those, the newest come first. It returns at most `limit` files (default 25, up to 100) and no
+  folders. A file written in the last few seconds may not show yet: list its folder instead.
 - `list_assets` lists one folder like a directory: `assets` (files) and `folders`. Pass `prefix`
   (such as `launch/`) to look inside a folder, `delimiter: ""` to list everything under it at once,
   and `after` with the previous page's `next` for more.
