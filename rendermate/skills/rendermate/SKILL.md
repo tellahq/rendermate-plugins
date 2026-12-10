@@ -115,12 +115,15 @@ at once with an import, export or generation that's still running. Check it with
 
 ## Cloud recorders
 
-A cloud recorder is a remote browser for showing websites in videos. The user pays for every second
-it runs. Desktop cloud recorders (macOS, Linux and Windows) are coming soon and can't be started yet.
+A cloud recorder is a remote browser, or with `type` `linux` a whole Linux desktop, for showing
+websites and apps in videos. The user pays for every second it runs. macOS and Windows desktops are
+coming soon and can't be started yet.
 
-1. Call `start_cloud_recorder` with `wait: true`.
-2. Drive it with the `browser_` tools, or from code at its `cdp_url` with Playwright
-   (`connectOverCDP`), Puppeteer or any CDP client.
+1. Call `start_cloud_recorder` with `wait: true`. For an app the desktop doesn't have, pass `setup` with
+   a `script` that installs it and a `cache` listing the paths it installs, so the next cloud recorder
+   with the same setup restores them instead of running the script.
+2. Drive a browser with the `browser_` tools, or from code at its `cdp_url` with Playwright
+   (`connectOverCDP`), Puppeteer or any CDP client. Drive a desktop with the `desktop_` tools.
 3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`. Both
    save their files in the cloud recorder's folder. While recording, scroll a page with
    `browser_scroll`'s `smooth: true` (a short eased glide) or `duration` (one steady speed, such as
