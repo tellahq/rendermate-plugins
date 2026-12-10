@@ -17,7 +17,10 @@ Before writing or changing a document, read
 ## The edit loop
 
 1. **Get the files in as assets.** Every file a document shows or plays must be an asset first
-   (see the `rendermate-assets` skill). A document refers to it as `asset://<name>`.
+   (see the `rendermate-assets` skill). A document imports it by its name,
+   `import intro from "launch/intro.mp4";`, which it stores as `asset://<name>`. A document can
+   import another document, a `.rmate` file, as a component with arguments: see the format
+   reference's Templates.
 2. **Read before you write.** Find an existing video's `document_id` with `list_documents`, then
    call `get_document` (`latest` by default). It returns the `jsx` and
    its `version`: that version is the `base_version` of your next edit, and your edits replace text in
@@ -36,13 +39,15 @@ Before writing or changing a document, read
    which shows many moments in one image. Check one or two frames, not every second.
 5. **Repeat** from step 2 for the next change, using the version `edit_document` returned.
 
-To start a new video, call `create_document` with a `name`, a one- or two-sentence `description`
+To start a new video, call `create_document` with a `name`, the document's file among the
+workspace's assets, ending in `.rmate` (such as `launch/Q3 update.rmate`; no other asset may have
+it), a one- or two-sentence `description`
 of at most 300 characters (Slack, X and iMessage show it when someone shares a link to the
 document) and, when you have it, the whole
 document as `jsx`. Write a new document out whole, without `Doc.cut` or `Doc.more`. Without
 `jsx`, the document starts empty: 10 seconds of 1920×1080 at 30 fps. Read it, then fill it in
 with an edit. Later, you can change the name or description with `update_document`. Changing them
-doesn't make a new version.
+doesn't make a new version; a new name moves the document's `.rmate` file.
 
 ### An example edit
 

@@ -20,15 +20,16 @@ category or type name). Full guides live at
 ## Structure and core rules
 
 ```jsx
+import intro from "launch/intro.mp4";
+import logo from "brand/logo.png";
+
 export const assets = {
-  media: [{id: "intro", source: {type: "uri", uri: "asset://launch/intro.mp4"}}],
-  images: [{id: "logo", source: {type: "uri", uri: "asset://brand/logo.png"}}],
   fonts: [{id: "inter", family: "Inter", weight: 700, style: "normal", source: {type: "host", hostId: "font/inter"}}],
 };
 
 export default (
   <timeline
-    schemaVersion={26}
+    schemaVersion={27}
     canvas={{width: 1920, height: 1080, frameRate: 30, duration: 10, colorSpace: "srgb", alphaMode: "premultiplied"}}
   >
     <fill id="background" common={{order: "a0"}} paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
@@ -50,11 +51,23 @@ export default (
   children's `start` is not counted from the group's.
   `common.order` sets sibling paint order (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`;
   `a` takes 1 digit, `b` 2, `c` 3). Omit `order` on `<audio>` nodes and `<sequence>` children.
-- **Assets:** upload with `upload_asset` or import with `import_asset` first; `uri` is always
-  `asset://…`, never an HTTP or `data:` URL (`document.media_not_asset`). Video and audio go in
-  `media`; stills go in `images`; fonts go in `fonts` (built-in variable fonts use
+- **Assets:** upload with `upload_asset` or import with `import_asset` first, then import each
+  file by its workspace name under a lowercase name its nodes use as the asset `id`
+  (`import intro from "launch/intro.mp4";`, `assetId={intro}`); the extension tells the kind, or
+  add `with {type: "image"}`, and a font adds `with {family: "Inter", weight: "700", style:
+  "normal"}`. A file is always in the workspace, never an HTTP or `data:` URL
+  (`document.media_not_asset`). Assets that need more than a file go in `export const assets`:
+  video and audio in `media`, stills in `images`, fonts in `fonts` (built-in variable fonts use
   `source: {type: "host", hostId: "font/…"}`; the next section lists all 20). Each version pins
   the asset content at commit time.
+- **Templates:** a document with arguments is
+  `export default function ({title = "Title"}) { return (<timeline …>…</timeline>); }` and plays
+  with its defaults. Import a document under a PascalCase name,
+  `import LowerThird from "templates/lower-third.rmate";`, and place it like a component with its
+  arguments as attributes: `<LowerThird id="speaker" common={{start: 4, duration: 4, order: "a5"}}
+  title="Michiel" />`. Rendermate saves the import with the version it found (`@3`), and saved
+  versions keep rendering it; import it again without `@` to take the newest. The
+  `document.import_*` errors name what's wrong at the import's line.
 - **Animation and reuse:** keyframe curves, constants, components, `<repeat>` and `.map` (see
   "Animation and reuse" below) expand when saved, so copy `old_text` from a fresh `get_document`.
 
@@ -68,6 +81,15 @@ export const assets = {
   images: [{id: "logo", source: {type: "uri", uri: "asset://brand/logo.png"}}],
   media: [{id: "intro", source: {type: "uri", uri: "asset://launch/intro.mp4"}}],
 };
+```
+
+A file that needs nothing but its name imports instead, under the `id` its nodes use
+(`assetId={trailer}`). The extension tells the kind; add `with {type: "image"}` when it doesn't:
+
+```jsx
+import trailer from "launch/trailer.mp4";
+import poster from "launch/poster.png";
+import brand from "brand/Brand-Bold.ttf" with {family: "Brand", weight: "700", style: "normal"};
 ```
 
 Built-in variable fonts need no upload; write `source: {type: "host", hostId: "font/inter"}`:
