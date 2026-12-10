@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -119,7 +119,11 @@ it runs. Desktop cloud recorders (macOS, Linux and Windows) are coming soon and 
 2. Drive it with the `browser_` tools, or from code at its `cdp_url` with Playwright
    (`connectOverCDP`), Puppeteer or any CDP client.
 3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`. Both
-   save their files as assets in the cloud recorder's folder.
+   save their files as assets in the cloud recorder's folder. While recording, scroll a page with
+   `browser_scroll`'s `smooth: true` (a short eased glide) or `duration` (one steady speed, such as
+   `to: "bottom"` with `duration: 20` for a whole page), so the video doesn't show it jump. Both
+   run on the browser's compositor; a script scrolling the page frame by frame from CDP stalls
+   whenever the page's main thread does.
 4. Call `stop_cloud_recorder` when you're done. Otherwise it stops itself after `timeout` (1 hour by
    default), or after `idle_timeout` unused (10 minutes by default).
 
