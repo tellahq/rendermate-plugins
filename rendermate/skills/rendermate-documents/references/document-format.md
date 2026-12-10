@@ -21,17 +21,14 @@ effect, category or type name). Full guides live at
 ```jsx
 import intro from "launch/intro.mp4";
 import logo from "brand/logo.png";
-
-export const assets = {
-  fonts: [{id: "inter", family: "Inter", weight: 700, style: "normal", source: {type: "host", hostId: "font/inter"}}],
-};
+import inter from "host://font/inter" with {family: "Inter", weight: "700", style: "normal"};
 
 export default (
   <timeline
-    schemaVersion={27}
+    schemaVersion={28}
     canvas={{width: 1920, height: 1080, frameRate: 30, duration: 10, colorSpace: "srgb", alphaMode: "premultiplied"}}
   >
-    <fill id="background" common={{order: "a0"}} paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
+    <fill id="background" paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
   </timeline>
 );
 ```
@@ -50,15 +47,14 @@ export default (
   children's `start` is not counted from the group's.
   `common.order` sets sibling paint order (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`;
   `a` takes 1 digit, `b` 2, `c` 3). Omit `order` on `<audio>` nodes and `<sequence>` children.
-- **Files:** upload with `upload_file` or import with `import_file` first, then import each
-  file by its workspace path under a lowercase name its nodes use as the asset `id`
-  (`import intro from "launch/intro.mp4";`, `assetId={intro}`); the extension tells the kind, or
-  add `with {type: "image"}`, and a font adds `with {family: "Inter", weight: "700", style:
-  "normal"}`. A file is always in the workspace, never an HTTP or `data:` URL
-  (`file.media_not_file`). Assets that need more than a file go in `export const assets`:
-  video and audio in `media`, stills in `images`, fonts in `fonts` (built-in variable fonts use
-  `source: {type: "host", hostId: "font/…"}`; the next section lists all 20). Each version pins
-  the file content at commit time.
+- **Files and fonts:** upload with `upload_file` or import with `import_file` first, then import
+  each file by its workspace path under a lowercase name its nodes use as the asset `id`
+  (`import intro from "launch/intro.mp4";`, `assetId={intro}`). The extension tells the kind, or
+  add `with {type: "image"}`; images also accept `colorSpace`, LUTs accept `dimension`, and fonts
+  give `with {family: "Inter", weight: "700", style: "normal"}`. Built-in variable fonts import
+  from `"host://font/<slug>"` with no upload (the next section lists all 20). A file is always in
+  the workspace, never an HTTP or `data:` URL (`file.media_not_file`). Only inline shaders use
+  `export const assets = {shaders: […]};`. Each version pins the file content at commit time.
 - **Templates:** a `.rmate` file with arguments is
   `export default function ({title = "Title"}) { return (<timeline …>…</timeline>); }` and plays
   with its defaults. Import a `.rmate` file under a PascalCase name,
@@ -72,26 +68,19 @@ export default (
 
 ## Writing each kind of node
 
-Every example here is valid as written. Declare assets before `export default`:
+Every example here is valid as written. Import workspace files and built-in fonts before
+`export default`, under the `id` their nodes use (`assetId={intro}`, `fontId={inter}`). The
+extension tells the kind; add `with {type: "image"}` when it doesn't:
 
 ```jsx
-export const assets = {
-  fonts: [{id: "inter", family: "Inter", weight: 700, style: "normal", source: {type: "uri", uri: "rmfile://brand/Inter-Bold.ttf"}}],
-  images: [{id: "logo", source: {type: "uri", uri: "rmfile://brand/logo.png"}}],
-  media: [{id: "intro", source: {type: "uri", uri: "rmfile://launch/intro.mp4"}}],
-};
-```
-
-A file that needs nothing but its name imports instead, under the `id` its nodes use
-(`assetId={trailer}`). The extension tells the kind; add `with {type: "image"}` when it doesn't:
-
-```jsx
-import trailer from "launch/trailer.mp4";
-import poster from "launch/poster.png";
+import intro from "launch/intro.mp4";
+import logo from "brand/logo.png";
 import brand from "brand/Brand-Bold.ttf" with {family: "Brand", weight: "700", style: "normal"};
+import inter from "host://font/inter" with {family: "Inter", weight: "700", style: "normal"};
 ```
 
-Built-in variable fonts need no upload; write `source: {type: "host", hostId: "font/inter"}`:
+Built-in variable fonts need no upload; import `"host://font/<slug>"` with `family`, `weight` and
+`style`:
 font/archivo (Archivo), font/barlow (Barlow), font/caveat (Caveat), font/dm-sans (DM Sans),
 font/figtree (Figtree), font/inter (Inter), font/lora (Lora), font/merriweather (Merriweather),
 font/montserrat (Montserrat), font/nunito-sans (Nunito Sans), font/open-sans (Open Sans),

@@ -7,8 +7,8 @@ description: Covers getting files into a Rendermate workspace and managing them,
 
 A file in the workspace has a unique path such as `launch/intro.mp4` or `launch/Q3 update.rmate`
 and an immutable ID (`fil_…`, or `doc_…` for migrated `.rmate` files). Folders are path prefixes,
-so naming a file `launch/b-roll/city.mp4` makes both folders. A `.rmate` composition refers to a
-file as `rmfile://<path>`, such as `rmfile://launch/intro.mp4`. Text files (including `.rmate`,
+so naming a file `launch/b-roll/city.mp4` makes both folders. A `.rmate` composition imports a
+file by its path (`import intro from "launch/intro.mp4";`). Text files (including `.rmate`,
 JSON, code and Markdown) are versioned automatically; binary files are stored content-addressed.
 
 ## Choose how the file gets in
@@ -148,7 +148,7 @@ Hand the token to the page's code, never to an end user in chat.
   up to 500 of a folder's files a call; while `more` is true, call it again with the same paths.
   `.rmate` files keep pointing at the old path. Their committed versions keep playing, but the next
   edit fails with `file.media_not_found` until you update the path with `edit_file`.
-  Before a move, look for `rmfile://<path>` in the `.rmate` files you know of (`get_file`). If you
+  Before a move, look for imports of `<path>` in the `.rmate` files you know of (`get_file`). If you
   can't check them, say so and ask the user whether a video uses the file.
 - `delete_file` deletes one file. Versions that use a media file keep playing, but the next edit of
   those `.rmate` files fails with `file.media_not_found`. Deleting a `.rmate` file removes every

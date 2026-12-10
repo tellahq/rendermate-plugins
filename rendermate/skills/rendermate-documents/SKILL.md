@@ -19,8 +19,9 @@ Before writing or changing a `.rmate` file, read
 
 1. **Get the media files in.** Every file a `.rmate` composition shows or plays must be in the
    workspace first (see the `rendermate-files` skill). A `.rmate` file imports it by its path,
-   `import intro from "launch/intro.mp4";`, which it stores as `rmfile://<path>`. A `.rmate` file
-   can import another `.rmate` file as a component with arguments: see the format reference's Templates.
+   `import intro from "launch/intro.mp4";`, and imports built-in fonts from `"host://font/<slug>"`.
+   A `.rmate` file can import another `.rmate` file as a component with arguments: see the format
+   reference's Templates.
 2. **Read before you write.** Find an existing video's path with `list_files`, then
    call `get_file` (`latest` by default). It returns `content` a window of lines at a time,
    each after its number and a tab, with `lines` (`from`, `to`, `total`): when `to` is less than
@@ -82,7 +83,7 @@ whole video, move its last keyframe's time.
 | `jsx.cut` | The JSX has a `Doc.cut` or `...Doc.more`, which a `.rmate` file's JSX never holds | Write the whole string or array in its place. |
 | `expression.too_large` | Your edit's expressions, such as `.map` calls and constants, expand into more than 8 MB of JSX | Write fewer expressions in one edit, or share a repeated part as a curve. |
 | `document.invalid` | Rendermate can't validate the `.rmate` composition. `diagnostics` lists each problem with its `code`, `message`, `hint` and location (`line` and `column` in the JSX, `node_id`, `asset_id` or a `pointer`). | Fix each named node or asset as its `hint` says. Change nothing else. The format reference lists the common codes. |
-| `file.media_not_file`, `file.media_not_found` | A source isn't `rmfile://<path>`, or no file has that path | Import or upload the file (see `rendermate-files`), or fix the path. |
+| `file.media_not_file`, `file.media_not_found` | A source isn't a workspace file, or no file has that path | Import or upload the file (see `rendermate-files`), or fix the path. |
 | `file.contended` | Too many edits reached the file at once, and Rendermate saved none of yours | Send the same request again. |
 
 ## Versions, aliases and forks
