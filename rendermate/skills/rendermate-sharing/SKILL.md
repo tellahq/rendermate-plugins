@@ -24,8 +24,9 @@ polish, show or send over a video asks for a preview.
 In clients that show MCP Apps, these tools also show the user a card in the chat. Still give the
 user the URL.
 
-All of them take the document and either a `version` (a number) or an `alias` (such as
-`latest`, the default), never both.
+`create_preview`, `create_link` and `create_export` take the document and either a `version` (a
+number) or an `alias` (such as `latest`, the default), never both. The other link tools take the
+link's `link_id`.
 
 ## Fixed version or following an alias
 

@@ -49,7 +49,7 @@ and `get_model`, and pass the same inputs and params to `create_generation`.
 5. **Wait for it.** `get_generation` with its `id` until `status` is `succeeded`, `failed` or
    `cancelled`. On each call, Rendermate waits up to 45 seconds for it to finish, so call again
    right away without pausing. Video takes minutes. Tell the user it's running and check back
-   rather than starting another one.
+   rather than starting another one. `list_generations` finds it again if you lost its `id`.
 6. **Show it.** The generation's `outputs` list the assets the model made. Use them in a document
    (see the `rendermate-documents` skill) and `get_frame` to look at them, or `get_asset` for a
    download URL.
@@ -61,7 +61,8 @@ you can cut and place things from data instead of guessing. Pick the model for w
 as `rendermate/audio-levels` for loudness and silences, `snakers4/silero-vad` for speech,
 `rendermate/beats` for beats, `transnet/transnet-v2` for shots, `opencv/yunet` for faces,
 `paddlepaddle/pp-ocrv4` for on-screen text or `google/siglip-base` with a `prompt` to find a moment.
-`get_model` describes the data file's fields. When it succeeds, read the file from `get_asset`'s
+The file's `$schema` URL describes its fields, as does `get_model` where your tools have it. When
+it succeeds, read the file from `get_asset`'s
 `download_url`. Every time in it is seconds of the source. Each call is billed per minute of the
 range, so measure only the range you need with `start` and `end`, and keep the file to read again
 instead of measuring again.

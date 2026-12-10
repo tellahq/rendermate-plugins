@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers working in Rendermate through its MCP server, with get_account, get_credits, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, transcribe_recording, measure_audio, measure_video, or create_generation where it's offered, get_generation, create_project and list_projects. It says which workspace you act in, which tool fits which goal, how lists, errors, long-running calls and credits work, and which Rendermate skill to load next. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or when a Rendermate tool returns an error you need to interpret.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, create_project, list_projects, sandboxes (start_sandbox, take_screenshot, start_recording, stop_recording, stop_sandbox), and transcribe_recording, measure_audio, measure_video or create_generation, list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, sandboxes and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -121,14 +121,11 @@ at once with an import, export or generation that's still running. Check it with
 A sandbox is a remote browser, or with `type` `macos`, `linux` or `windows` a whole desktop, for
 showing websites and apps in videos. The user pays for every second it runs.
 
-1. Call `start_sandbox` with `wait: true`. For an app the desktop doesn't have, pass a `setup`
-   script that installs it, and `cache` listing what it installs, so the next sandbox with the same
-   setup restores it instead of running the script.
-2. Drive a browser with `browser_navigate`, `browser_snapshot`, `browser_click` and
-   `browser_type`, or from code at its `cdp_url` with Playwright (`connectOverCDP`), Puppeteer or
-   any CDP client. Drive a desktop with `desktop_open`, `desktop_screenshot`, `desktop_click`,
-   `desktop_type`, `desktop_press_key`, `desktop_scroll` and `desktop_drag`, at points on the
-   screenshot.
+1. Call `start_sandbox` with `wait: true`. For an app the desktop doesn't have, pass `setup` with
+   a `script` that installs it and a `cache` listing the paths it installs, so the next sandbox
+   with the same setup restores them instead of running the script.
+2. Drive a browser with the `browser_` tools, or from code at its `cdp_url` with Playwright
+   (`connectOverCDP`), Puppeteer or any CDP client. Drive a desktop with the `desktop_` tools.
 3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`. Both
    save their files as assets in the sandbox's folder.
 4. Call `stop_sandbox` when you're done. Otherwise it stops itself after `timeout` (1 hour by
@@ -137,9 +134,10 @@ showing websites and apps in videos. The user pays for every second it runs.
 ## Credits
 
 The user's organization pays credits for renders (frames, filmstrips, link playback and exports),
-generations, sandboxes, storage and the data that uploads, imports, playback and downloads move.
-Edits are free, and previews cost no render; the files they play bill as downloads. If you render the same frame, version or segment again, the organization doesn't pay
-twice, so reuse what you have rather than re-create it.
+generations, sandboxes, storage, and each file that uploads and imports write or that playback and
+downloads serve. Data transfer by the GB is free. Edits are free, and previews cost no render; the files they
+play bill as downloads. If you render the same frame, version or segment again, the organization
+doesn't pay twice, so reuse what you have rather than re-create it.
 
 - Ask before a transcription the user didn't explicitly request, and before canceling one. If the
   provider already started, the organization may still pay for the transcription.
@@ -182,7 +180,7 @@ as below. For a code not listed here, the page at `doc_url` explains it.
 | `internal` | Something failed on Rendermate's side | Retry once. If it fails again, tell the user which step failed, with its `request_id`, and carry on with what works. |
 | `invalid_request` | An argument is wrong | Read the message, fix the argument and try once more. |
 | `version.conflict` | Someone committed a new version after your `base_version` | Read the document again and redo the edit (see `rendermate-documents`). |
-| `credits.empty` | The organization has no credits left, so frames, filmstrips, exports, playback, generations, sandboxes, uploads of new files and imports can't start | Don't retry, and don't try another rendering tool in its place. Give the user `billing_url` from `get_credits`, where an organization admin adds credits on the dashboard's **billing** page. Carry on with edits, which are free. |
+| `credits.empty` | The organization has no credits left, so frames, filmstrips, playback, generations, sandboxes, upload tokens, uploads of new files and imports can't start, and an export that needs a new render fails with this error | Don't retry, and don't try another rendering tool in its place. Give the user `billing_url` from `get_credits`, where an organization admin adds credits on the dashboard's **billing** page. Carry on with edits, which are free. |
 | `billing.card_required` | The organization has no card on file, which uploads of new files, imports, sandboxes and generations need | Don't retry. Give the user `billing_url` from `get_credits`, where an organization admin adds a card on the dashboard's **billing** page (buying credits saves one too). Carry on with work that doesn't store files. |
 | `asset.name_taken` | The name is in use and `overwrite` wasn't set | Pick a new name, or ask before overwriting. |
 | `asset.not_found`, `…not_found` | Nothing has that name or ID | List to find the right one. Don't guess. If you got the ID from another tool, and other calls with it work, don't retry. Tell the user which step failed. |

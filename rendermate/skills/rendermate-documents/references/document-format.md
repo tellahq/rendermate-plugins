@@ -39,8 +39,8 @@ export default (
 - **Keep `schemaVersion`** at the value in the document you read. A new document names it, and
   sets every `canvas` field, even when it only has sound, where width and height draw nothing.
 - **Frame rate:** set `canvas.frameRate` to the frame rate of the video clips the document shows,
-  such as 24 for clips from `create_generation`'s video models. A clip at another rate repeats or
-  skips frames and stutters.
+  such as 24 for AI-generated video clips. A clip at another rate repeats or skips frames and
+  stutters.
 - **Units:** times are seconds (or fractions like `1 / 30`), positions are pixels from top-left,
   colors are `"#rrggbb"` / `"#rrggbbaa"`, angles are `Doc.deg(45)` / `Doc.rad(…)`, frame rates are
   numbers or fractions (`30`, `30000 / 1001`).

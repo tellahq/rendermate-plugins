@@ -18,7 +18,8 @@ Before writing or changing a document, read
 
 1. **Get the files in as assets.** Every file a document shows or plays must be an asset first
    (see the `rendermate-assets` skill). A document refers to it as `asset://<name>`.
-2. **Read before you write.** Call `get_document` (`latest` by default). It returns the `jsx` and
+2. **Read before you write.** Find an existing video's `document_id` with `list_documents`, then
+   call `get_document` (`latest` by default). It returns the `jsx` and
    its `version`: that version is the `base_version` of your next edit, and your edits replace text in
    that JSX.
 3. **Make one coherent change** with `edit_document`:

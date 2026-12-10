@@ -1,6 +1,6 @@
 ---
 name: rendermate-transcription
-description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with transcribe_recording (or create_generation where it's offered), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
+description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with transcribe_recording (or create_generation and list_models where your tools have them), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
 ---
 
 # Transcribing with Rendermate
