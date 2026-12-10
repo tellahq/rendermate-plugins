@@ -14,8 +14,8 @@ first one listed for a need below is the one to use unless the user asks for ano
 | The user wants | Tools | Inputs |
 | --- | --- | --- |
 | A video clip | `create_generation__bytedance__seedance-2_5`, `…seedance-2_0`, `…seedance-2_0-fast`, `…seedance-2_0-mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
-| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano-banana-3` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` (declare each `font-family` the SVG names in the document's `fonts`, or its text draws nothing) |
-| A voice-over | `create_generation__elevenlabs__v4`, `…v4-turbo`, `…v3`, `…flash-v2_5`, `create_generation__assemblyai__tts-1` | `prompt` (the text to speak), `voice` |
+| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano-banana-3`, `create_generation__openai__gpt-image-2_6`, `…gpt-image-2_6-flare`, `create_generation__bytedance__seedream-5_5` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` on Nano Banana 3 only (declare each `font-family` the SVG names in the document's `fonts`, or its text draws nothing) |
+| A voice-over | `create_generation__elevenlabs__v4`, `…v4-turbo`, `…v3`, `…flash-v2_5`, `create_generation__google__gemini-3_8-flash-tts`, `…gemini-3_8-lite-tts`, `create_generation__assemblyai__tts-1` | `prompt` (the text to speak), `voice`, and for Gemini a `style` such as `calm and warm` |
 | A sound effect | `create_generation__elevenlabs__sound-effects-v3` | `prompt` |
 | Music | `create_generation__elevenlabs__music-v2_5` | `prompt` |
 | A recording in another voice | `create_generation__elevenlabs__voice-changer` | `audio`, `voice` |
