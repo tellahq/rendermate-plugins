@@ -1,9 +1,9 @@
 # The Rendermate document format, for editing
 
-`get_document` returns a document as JSX, and `create_document` and `edit_document` take it. The
-comment at the top of every `get_document` result explains the notation. For the exact JSX
+`get_file` returns a `.rmate` composition as JSX, and `upload_file` and `edit_file` take it. The
+comment at the top of every `get_file` result explains the notation. For the exact JSX
 attributes, defaults and fields of any of the 23 node tags, 50 visual effects, 9 audio effects or
-nested types, call `get_document_reference` (omit `name` for the full index, or pass a tag, effect,
+nested types, call `get_rmate_reference` (omit `name` for the full index, or pass a tag, effect,
 category or type name). Full guides live at
 [rendermate.com/docs/documents](https://rendermate.com/docs/documents).
 
@@ -11,11 +11,11 @@ category or type name). Full guides live at
 
 | Need | Call |
 | --- | --- |
-| Full index of every node, effect and common type | `get_document_reference` (no `name`) |
-| One node tag's attributes and children | `get_document_reference` with `name: "media"`, `"text"`, `"shape"`, `"audio"`, `"sequence"`, `"repeat"`, `"camera"`, … |
-| All 9 audio effects (loudness, limiting, ducking, EQ, reverb) | `get_document_reference` with `name: "audio_effects"` (or `"limiter"`, `"compressor"`, …) |
-| All 50 visual effects (blur, glow, masks, color, keying, warps, 3D) | `get_document_reference` with `name: "effects"` (or `"blur"`, `"effect/paint"`, …) |
-| Nested types and notation | `get_document_reference` with `name: "common"`, `"Transform"`, `"Paint"`, `"MediaAudio"`, `"Layer3d"`, `"notation"` |
+| Full index of every node, effect and common type | `get_rmate_reference` (no `name`) |
+| One node tag's attributes and children | `get_rmate_reference` with `name: "media"`, `"text"`, `"shape"`, `"audio"`, `"sequence"`, `"repeat"`, `"camera"`, … |
+| All 9 audio effects (loudness, limiting, ducking, EQ, reverb) | `get_rmate_reference` with `name: "audio_effects"` (or `"limiter"`, `"compressor"`, …) |
+| All 50 visual effects (blur, glow, masks, color, keying, warps, 3D) | `get_rmate_reference` with `name: "effects"` (or `"blur"`, `"effect/paint"`, …) |
+| Nested types and notation | `get_rmate_reference` with `name: "common"`, `"Transform"`, `"Paint"`, `"MediaAudio"`, `"Layer3d"`, `"notation"` |
 
 ## Structure and core rules
 
@@ -51,25 +51,25 @@ export default (
   children's `start` is not counted from the group's.
   `common.order` sets sibling paint order (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`;
   `a` takes 1 digit, `b` 2, `c` 3). Omit `order` on `<audio>` nodes and `<sequence>` children.
-- **Assets:** upload with `upload_asset` or import with `import_asset` first, then import each
-  file by its workspace name under a lowercase name its nodes use as the asset `id`
+- **Files:** upload with `upload_file` or import with `import_file` first, then import each
+  file by its workspace path under a lowercase name its nodes use as the asset `id`
   (`import intro from "launch/intro.mp4";`, `assetId={intro}`); the extension tells the kind, or
   add `with {type: "image"}`, and a font adds `with {family: "Inter", weight: "700", style:
   "normal"}`. A file is always in the workspace, never an HTTP or `data:` URL
-  (`document.media_not_asset`). Assets that need more than a file go in `export const assets`:
+  (`file.media_not_file`). Assets that need more than a file go in `export const assets`:
   video and audio in `media`, stills in `images`, fonts in `fonts` (built-in variable fonts use
   `source: {type: "host", hostId: "font/…"}`; the next section lists all 20). Each version pins
-  the asset content at commit time.
-- **Templates:** a document with arguments is
+  the file content at commit time.
+- **Templates:** a `.rmate` file with arguments is
   `export default function ({title = "Title"}) { return (<timeline …>…</timeline>); }` and plays
-  with its defaults. Import a document under a PascalCase name,
+  with its defaults. Import a `.rmate` file under a PascalCase name,
   `import LowerThird from "templates/lower-third.rmate";`, and place it like a component with its
   arguments as attributes: `<LowerThird id="speaker" common={{start: 4, duration: 4, order: "a5"}}
   title="Michiel" />`. Rendermate saves the import with the version it found (`@3`), and saved
   versions keep rendering it; import it again without `@` to take the newest. The
-  `document.import_*` errors name what's wrong at the import's line.
+  `file.import_*` errors name what's wrong at the import's line.
 - **Animation and reuse:** keyframe curves, constants, components, `<repeat>` and `.map` (see
-  "Animation and reuse" below) expand when saved, so copy `old_text` from a fresh `get_document`.
+  "Animation and reuse" below) expand when saved, so copy `old_text` from a fresh `get_file`.
 
 ## Writing each kind of node
 
@@ -77,9 +77,9 @@ Every example here is valid as written. Declare assets before `export default`:
 
 ```jsx
 export const assets = {
-  fonts: [{id: "inter", family: "Inter", weight: 700, style: "normal", source: {type: "uri", uri: "asset://brand/Inter-Bold.ttf"}}],
-  images: [{id: "logo", source: {type: "uri", uri: "asset://brand/logo.png"}}],
-  media: [{id: "intro", source: {type: "uri", uri: "asset://launch/intro.mp4"}}],
+  fonts: [{id: "inter", family: "Inter", weight: 700, style: "normal", source: {type: "uri", uri: "rmfile://brand/Inter-Bold.ttf"}}],
+  images: [{id: "logo", source: {type: "uri", uri: "rmfile://brand/logo.png"}}],
+  media: [{id: "intro", source: {type: "uri", uri: "rmfile://launch/intro.mp4"}}],
 };
 ```
 
@@ -132,7 +132,7 @@ Vector graphics are SVG written between the tags of an `svg` node, with `schemaV
 the timeline. It draws SVG's shapes, paths, groups, text, gradients, patterns, masks, clip paths,
 markers, filters, `use` and `style`. Any attribute or text animates when its value is
 `Doc.keys(…)`, an expression, or a string joined with one; SVG's own `animate` elements are not
-read. `get_document_reference` with `name: "svg"` has the rest.
+read. `get_rmate_reference` with `name: "svg"` has the rest.
 
 ```jsx
 <svg id="badge" common={{start: 0, duration: 3, order: "a7"}} destination={{x: 660, y: 240, width: 600, height: 600}} viewBox="0 0 100 100"><circle cx={50} cy={50} r={Doc.keys([0, 10], [1, 45])} fill="#ffd84d" /><path d="M30 52 L45 66 L72 36" fill="none" stroke="#10233f" strokeWidth={6} transform={"rotate(" + time * 90 + " 50 50)"} /></svg>
@@ -147,7 +147,7 @@ Sound. Sound files live in `media`, and `gain` 1 is the original amplitude:
 Every sound node (`audio`, `tone`, `media`'s `audio`, `sequence`, `composition`) also takes `pan`,
 `mute` and `effects`, the 9 audio effects: `limiter`, `compressor` (with a sidechain `key` for
 ducking), `parametricEq`, `shelfEq`, `filter`, `reverb`, `delay`, `chorus` and `vibratoTremolo`.
-They run in `order` before `gain` and `pan`. `get_document_reference` with
+They run in `order` before `gain` and `pan`. `get_rmate_reference` with
 `name: "audio_effects"` shows loudness, limiting and ducking chains.
 
 ## Animation and reuse
@@ -197,7 +197,7 @@ nodes to a big document by replacing `  </timeline>`.
   on the music track.
 - **Sequence transitions:** children of `<sequence>` must start back to back with no gaps or
   overlaps. During a transition, the earlier clip plays past its window by the transition's
-  `duration`, so its source file must have that much headroom (check `get_asset`'s `duration`).
+  `duration`, so its source file must have that much headroom (check `get_file`'s `duration`).
 - **Image placement:** use `fit="contain"` and `align={{x: 0.5, y: 0.5}}` inside a `destination`
   box to center an image without cropping.
 

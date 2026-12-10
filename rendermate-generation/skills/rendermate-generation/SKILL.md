@@ -1,37 +1,26 @@
 ---
 name: rendermate-generation
-description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with each model's own tool (create_generation__<author>__<model>, such as create_generation__bytedance__seedance_2_5), get_generation, list_generations, cancel_generation, get_frame and get_asset, and list_models and get_model where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, fix eye contact, or measure a recording or video to edit from data: its loudness, silences and pauses, speech, beats, shots, black frames, faces, on-screen text, lip sync, or a moment that matches a description.
+description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with each model's own tool (create_generation__<author>__<model>, such as create_generation__bytedance__seedance_2_5), get_generation, list_generations, cancel_generation, get_frame and get_file, and list_models and get_model where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, fix eye contact, or measure a recording or video to edit from data: its loudness, silences and pauses, speech, beats, shots, black frames, faces, on-screen text, lip sync, or a moment that matches a description.
 ---
 
 # Generating with Rendermate
 
 Each model has its own tool, named `create_generation__` and the model's ID, with `/` written
 `__` and `.` and `-` written `_`: `bytedance/seedance-2.5` is `create_generation__bytedance__seedance_2_5`.
-You pass a tool the assets it works on by their names, and Rendermate saves what the model makes
-as new assets in the workspace. Your tool list shows which models your connection offers; the
+You pass a tool the files it works on by their paths, and Rendermate saves what the model makes
+as new files in the workspace. Your tool list shows which models your connection offers; the
 first one listed for a need below is the one to use unless the user asks for another.
 
 | The user wants | Tools | Inputs |
 | --- | --- | --- |
-<<<<<<< HEAD
 | A video clip | `create_generation__bytedance__seedance_2_5`, `…seedance_2_0`, `…seedance_2_0_fast`, `…seedance_2_0_mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
-| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano_banana_3`, `create_generation__openai__gpt_image_2_6`, `…gpt_image_2_6_flare`, `create_generation__bytedance__seedream_5_5` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` on Nano Banana 3 only (declare each `font-family` the SVG names in the document's `fonts`, or its text draws nothing) |
+| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano_banana_3`, `create_generation__openai__gpt_image_2_6`, `…gpt_image_2_6_flare`, `create_generation__bytedance__seedream_5_5` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` on Nano Banana 3 only (declare each `font-family` the SVG names in the `.rmate` file's `fonts`, or its text draws nothing) |
 | A voice-over | `create_generation__elevenlabs__v4`, `…v4_turbo`, `…v3`, `…flash_v2_5`, `create_generation__google__gemini_3_8_flash_tts`, `…gemini_3_8_lite_tts`, `create_generation__assemblyai__tts_1` | `prompt` (the text to speak), `voice`, and for Gemini a `style` such as `calm and warm` |
 | A sound effect | `create_generation__elevenlabs__sound_effects_v3` | `prompt` |
 | Music | `create_generation__elevenlabs__music_v2_5` | `prompt` |
 | A recording in another voice | `create_generation__elevenlabs__voice_changer` | `audio`, `voice` |
 | Clean speech without noise or echo | `create_generation__elevenlabs__voice_isolator`, `create_generation__texel__studio_voice`, `create_generation__sarulab__sidon_v0_1` | `audio` |
 | A recording in another language | `create_generation__elevenlabs__dubbing_v2` | `source`, `target_language` |
-=======
-| A video clip | `create_generation__bytedance__seedance_2_5`, `…seedance_2_0`, `…seedance_2_0_fast`, `…seedance_2_0_mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
-| An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano_banana_3` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` (declare each `font-family` the SVG names in the document's `fonts`, or its text draws nothing) |
-| A voice-over | `create_generation__elevenlabs__v4`, `…v4_turbo`, `…v3`, `…flash_v2_5`, `create_generation__assemblyai__tts_1` | `prompt` (the text to speak), `voice` |
-| A sound effect | `create_generation__elevenlabs__sound_effects_v3` | `prompt` |
-| Music | `create_generation__elevenlabs__music_v2_5` | `prompt` |
-| A recording in another voice | `create_generation__elevenlabs__voice_changer` | `audio`, `voice` |
-| Clean speech without noise or echo | `create_generation__elevenlabs__voice_isolator`, `create_generation__texel__studio_voice`, `create_generation__sarulab__sidon_v0_1` | `audio` |
-| A recording in another language | `create_generation__elevenlabs__dubbing_v2` | `source`, `target_language` |
->>>>>>> 5265b4f (MCP: model tools named with underscores only, and old names still answer)
 | People cut out of an image or a video | `create_generation__bytedance__rvm` | `source` (an image or a video) |
 | Picked objects cut out | `create_generation__meta__sam_2_1_small` | `source`, `picks` |
 | The speaker looking at the camera | `create_generation__texel__eye_contact` | `source` (a video) |
@@ -46,8 +35,8 @@ british narrator`, finds others.
 
 ## How to run a generation
 
-1. **Put the inputs in the workspace.** Every image, video or audio input must be an asset first
-   (see the `rendermate-assets` skill).
+1. **Put the inputs in the workspace.** Every image, video or audio input must be a file first
+   (see the `rendermate-files` skill).
 2. **Write the prompt** for video: describe the shot's subject, action, setting, camera, light and
    mood in plain sentences. Refer to reference inputs as the tool's schema says, such as `@Image1`
    for the first `reference_image`.
@@ -60,8 +49,8 @@ british narrator`, finds others.
    `cancelled`. On each call, Rendermate waits up to 45 seconds for it to finish, so call again
    right away without pausing. Video takes minutes. Tell the user it's running and check back
    rather than starting another one. `list_generations` finds it again if you lost its `id`.
-6. **Show it.** The generation's `outputs` list the assets the model made. Use them in a document
-   (see the `rendermate-documents` skill) and `get_frame` to look at them, or `get_asset` for a
+6. **Show it.** The generation's `outputs` list the files the model made. Use them in a `.rmate` file
+   (see the `rendermate-documents` skill) and `get_frame` to look at them, or `get_file` for a
    download URL.
 
 ## Measuring audio and video
@@ -73,8 +62,7 @@ place things from data instead of guessing. Pick the model's tool for what you n
 `paddlepaddle/pp-ocrv4` for on-screen text or `google/siglip-base` with a `prompt` to find a
 moment, whose tools are `create_generation__rendermate__audio_levels` and so on.
 The file's `$schema` URL describes its fields, as does `get_model` where your tools have it. When
-it succeeds, read the file from `get_asset`'s
-`download_url`. Every time in it is seconds of the source. Each call is billed per minute of the
+it succeeds, read the file with `get_file` (`content` or `download_url`). Every time in it is seconds of the source. Each call is billed per minute of the
 range, so measure only the range you need with `start` and `end`, and keep the file to read again
 instead of measuring again.
 
@@ -95,7 +83,7 @@ instead of measuring again.
   user before a full-quality video, and draft first when you can.
 - `cancel_generation` asks the provider to stop. If the provider already started, it may finish,
   and the organization still pays for it. Ask before canceling.
-- If the name in `output` is taken, the call fails with `asset.name_taken` unless you pass
+- If the path in `output` is taken, the call fails with `file.name_taken` unless you pass
   `overwrite: true`. Ask before overwriting.
 - When a generation fails, its `error` says why. Report it plainly. If the provider rejects a
   prompt under its content rules, write a different prompt instead of retrying.

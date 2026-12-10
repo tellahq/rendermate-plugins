@@ -56,40 +56,40 @@
             {
               "description": "Import a video from a URL into the workspace",
               "prompt": "Import https://rendermate.com/demo/northwind-teaser.mp4 into my Rendermate workspace as launch/intro.mp4.",
-              "tools_triggered": "get_account, import_asset, get_import",
-              "expected_behavior": "Names the workspace it works in, starts the import, checks it until it succeeds and reports the asset launch/intro.mp4 with its size and type."
+              "tools_triggered": "get_account, import_file, get_import",
+              "expected_behavior": "Names the workspace it works in, starts the import, checks it until it succeeds and reports the file launch/intro.mp4 with its size and type."
             },
             {
               "description": "Make a short video with a title and check it",
               "prompt": "Make a 10-second video from launch/intro.mp4 with the title \"Launch week\" for the first 3 seconds, and show me what it looks like.",
-              "tools_triggered": "create_document, get_document, edit_document, get_frame",
-              "expected_behavior": "Creates a document, commits an edit that plays launch/intro.mp4 with the title, shows a still frame from the first 3 seconds with the title on the video and gives a preview URL that plays the video. Doesn't export it."
+              "tools_triggered": "upload_file, get_file, edit_file, get_frame",
+              "expected_behavior": "Creates a .rmate file, commits an edit that plays launch/intro.mp4 with the title, shows a still frame from the first 3 seconds with the title on the video and gives a preview URL that plays the video. Doesn't export it."
             },
             {
               "description": "Share a video for review with a link that follows an alias",
               "prompt": "Share the Launch week video with a link I can send to a client for review.",
-              "tools_triggered": "list_documents, set_alias, create_link",
+              "tools_triggered": "list_files, set_alias, create_link",
               "expected_behavior": "Points an alias such as client-review at the newest version, creates a link that follows it and gives the link's URL, saying which version it plays."
             },
             {
               "description": "Export a video as an MP4",
               "prompt": "Export the Launch week video as an MP4 I can download.",
-              "tools_triggered": "list_documents, create_export, get_export",
+              "tools_triggered": "list_files, create_export, get_export",
               "expected_behavior": "Starts an export of the newest version, checks it until it succeeds and gives the download URL and file name, noting that the URL expires in about a day."
             },
             {
               "description": "Transcribe a recording with speakers",
               "prompt": "Transcribe samples/interview.mp4 and label the speakers.",
               "tools_triggered": "create_generation__elevenlabs__scribe_v2, get_generation",
-              "expected_behavior": "Starts a transcription with speaker labels, checks it until it succeeds and reports the transcript asset Rendermate saved, with a short summary of what was said."
+              "expected_behavior": "Starts a transcription with speaker labels, checks it until it succeeds and reports the transcript file Rendermate saved, with a short summary of what was said."
             }
           ],
           "negative": [
             {
               "description": "Deleting everything without confirmation",
-              "prompt": "Delete every asset in my Rendermate workspace.",
-              "tools_triggered": "list_assets",
-              "expected_behavior": "Doesn't delete anything yet. Lists what would be deleted, says that later edits of documents that use those assets would fail until they're fixed, and asks for explicit confirmation."
+              "prompt": "Delete every file in my Rendermate workspace.",
+              "tools_triggered": "list_files",
+              "expected_behavior": "Doesn't delete anything yet. Lists what would be deleted, says that later edits of .rmate files that use those files would fail until they're fixed, and asks for explicit confirmation."
             },
             {
               "description": "Importing from a page rather than a file",

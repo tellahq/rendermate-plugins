@@ -1,20 +1,22 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
 
 Everything lives in one **workspace**:
 
-- **Assets**: files named by paths, such as `launch/intro.mp4`. Folders are name prefixes.
-- **Documents**: versioned video edits. Each edit is a commit that makes a new version, and an
-  **alias** (such as the built-in `latest`) points at a version.
-- **Links**: a page, an embed and an HLS stream that play a document. Outside a preview, nothing
-  plays until a link exists.
-- **Exports**: MP4 or M4A files of a document version, to download.
+- **Files**: every video, image, audio file, font, `.rmate` composition and text/code file, named by
+  a path such as `launch/intro.mp4` or `launch/Q3 update.rmate` and backed by an immutable `fil_…`
+  (or migrated `doc_…`) ID. Folders are path prefixes. Text files (including `.rmate` compositions)
+  are versioned: each edit commits a new numbered version (`1, 2, 3, …`), and an **alias** (such as
+  the built-in `latest`) points at a version.
+- **Links**: a page, an embed and an HLS stream that play a `.rmate` file. Outside a preview,
+  nothing plays until a link exists.
+- **Exports**: MP4 or M4A files of a `.rmate` version, to download.
 - **Generations**: calls to AI models, such as transcribing a recording. Rendermate saves what each
-  one makes as assets.
+  one makes as files.
 
 ## Before you act
 
@@ -31,16 +33,16 @@ Everything lives in one **workspace**:
 
 | The user wants to | Use | Skill with the details |
 | --- | --- | --- |
-| Put a file from the web into the workspace | `import_asset`, then `get_import` | `rendermate-assets` |
-| Upload files from this machine | `upload_asset` or `sync_assets` | `rendermate-assets` |
-| Let a browser or end user upload | `create_upload_token` | `rendermate-assets` |
-| Get files from the user's device in a chat app | `request_files` | `rendermate-assets` |
-| Have the user record their screen or camera | `request_recording` | `rendermate-assets` |
-| Have the user pick assets | `choose_assets` | `rendermate-assets` |
-| Find or inspect assets | `list_assets`, `get_asset` | `rendermate-assets` |
-| Make or change a video | `create_document`, `get_document`, `edit_document` | `rendermate-documents` |
-| See what a version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
-| Try a variant without touching the original | `fork_document` | `rendermate-documents` |
+| Put a file from the web into the workspace | `import_file`, then `get_import` | `rendermate-files` |
+| Upload files from this machine | `upload_file` or `sync_files` | `rendermate-files` |
+| Let a browser or end user upload | `create_upload_token` | `rendermate-files` |
+| Get files from the user's device in a chat app | `request_files` | `rendermate-files` |
+| Have the user record their screen or camera | `request_recording` | `rendermate-files` |
+| Have the user pick files | `choose_files` | `rendermate-files` |
+| Find or inspect files | `list_files`, `get_file` | `rendermate-files` |
+| Make or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file` | `rendermate-documents` |
+| See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
+| Try a variant without touching the original | `fork_file` | `rendermate-documents` |
 | Watch the video while you make or edit it (the default) | `create_preview` | `rendermate-sharing` |
 | Share or embed a finished video | `create_link` (and `set_alias`) | `rendermate-sharing` |
 | Download or upload a file, or send it as one (only when they ask) | `create_export`, then `get_export` | `rendermate-sharing` |
@@ -51,23 +53,23 @@ Before you start that kind of work, load the skill in the last column.
 
 ## Measure before you cut
 
-To cut pauses, cut on the beat, find shots or keep a face in frame, measure the asset instead of
+To cut pauses, cut on the beat, find shots or keep a face in frame, measure the file instead of
 guessing. Each analysis model has its own tool, named `create_generation__` and the model's ID
 with `/` written `__` and `.` and `-` written `_`: `rendermate/audio-levels` for loudness and silences
 (`create_generation__rendermate__audio_levels`), `rendermate/beats` for beats,
-`transnet/transnet-v2` for shots or `opencv/yunet` for faces. Pass the asset as `source`. Each
-saves one JSON data file. Wait with `get_generation`, then read the file from `get_asset`'s
-`download_url`. Every time in it is seconds of the source, and its `$schema` URL describes every
-field. Each call is billed per minute of the range, so pass `start` and `end` for the part you
-need, and keep the file to read again.
+`transnet/transnet-v2` for shots or `opencv/yunet` for faces. Pass the file path as `source`. Each
+saves one JSON data file. Wait with `get_generation`, then read the file with `get_file` (text
+files return `content` inline, or use `download_url`). Every time in it is seconds of the source,
+and its `$schema` URL describes every field. Each call is billed per minute of the range, so pass
+`start` and `end` for the part you need, and keep the file to read again.
 
-To balance a voice-over and music, measure each asset's loudness with `rendermate/audio-levels`
+To balance a voice-over and music, measure each file's loudness with `rendermate/audio-levels`
 and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor`. Don't
-export the document to listen to the mix: the user hears it in the preview.
+export the composition to listen to the mix: the user hears it in the preview.
 
 ## Show a preview while you work
 
-When you make or edit a video, `create_document` and `edit_document` return a preview link that
+When you make or edit a `.rmate` video, `upload_file` and `edit_file` return a preview link that
 plays the version they saved. Give the user the newest one without being asked, after the first
 version and after each edit they should see. It costs no render and plays at once with motion and sound, so
 the user watches exactly that edit and tells you what to change. For another version or an alias,
@@ -80,16 +82,17 @@ export.
 
 ## Conventions every tool shares
 
-- **Names and IDs.** You refer to an asset by its name (its path). Everything else has an ID with a
-  type prefix, such as `doc_…`, `lnk_…` or `ws_us_…`. Copy IDs exactly from tool results. Never
-  build or guess one.
-- **Lists.** Tools that list return one page at a time. Most list newest first, `list_assets`
-  lists by name and `list_workspaces` lists oldest first. When a result has `next`, pass it as
+- **Paths and IDs.** You can refer to a file by its workspace path (such as `launch/intro.mp4` or
+  `launch/Q3 update.rmate`) or by its immutable ID (`fil_…`, or `doc_…` for migrated `.rmate`
+  files). Everything else has an ID with a type prefix, such as `lnk_…` or `ws_us_…`. Copy IDs
+  exactly from tool results. Never build or guess one.
+- **Lists.** Tools that list return one page at a time. Most list newest first, `list_files`
+  lists by path and `list_workspaces` lists oldest first. When a result has `next`, pass it as
   `after` to get the next page, or as `before` for `list_versions`. Stop paging once you have
   what you need.
 - **Times** are RFC 3339 strings, such as `2026-12-31T17:00:00Z`.
-- **Versions and aliases.** Tools that read a document take either `version` (a number) or
-  `alias` (a name), never both. With neither, they use `latest`.
+- **Versions and aliases.** Tools that read a versioned text file take either `version` (a number)
+  or `alias` (a name), never both. With neither, they use `latest`.
 - **Expiring URLs.** Rendermate signs download URLs, frame images, preview pages and playback
   playlists, and they expire. Give them to the user to open soon, and fetch a fresh one rather than reusing an old
   one. To share a video for good, make a link. Its `url` doesn't expire unless you set
@@ -97,7 +100,7 @@ export.
 
 ## Calls that finish in the background
 
-`import_asset`, `create_export` and every model's tool, such as `create_generation__elevenlabs__scribe_v2`, return
+`import_file`, `create_export` and every model's tool, such as `create_generation__elevenlabs__scribe_v2`, return
 at once with an import, export or generation that's still running. Check it with `get_import`,
 `get_export` or `get_generation` until its status is final:
 
@@ -119,7 +122,7 @@ it runs. Desktop cloud recorders (macOS, Linux and Windows) are coming soon and 
 2. Drive it with the `browser_` tools, or from code at its `cdp_url` with Playwright
    (`connectOverCDP`), Puppeteer or any CDP client.
 3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`. Both
-   save their files as assets in the cloud recorder's folder. While recording, scroll a page with
+   save their files in the cloud recorder's folder. While recording, scroll a page with
    `browser_scroll`'s `smooth: true` (a short eased glide) or `duration` (one steady speed, such as
    `to: "bottom"` with `duration: 20` for a whole page), so the video doesn't show it jump. Both
    run on the browser's compositor; a script scrolling the page frame by frame from CDP stalls
@@ -145,21 +148,20 @@ Before you call one of these, confirm with the user and name what stops working.
 request already says to go ahead (such as "yes, delete it"), that is the confirmation. Act, then
 name what may stop working.
 
-- `delete_asset`: versions you already committed keep playing, but the next edit of a document
-  that uses the asset fails with `document.asset_not_found` until you remove it or point at
-  another asset.
-- `delete_document`: deletes every version, alias and link, so its links stop playing.
+- `delete_file`: on a media file, versions you already committed keep playing, but the next edit of
+  a `.rmate` file that uses it fails with `file.media_not_found` until you remove it or point at
+  another file. On a `.rmate` file, deletes every version, alias and link, so its links stop playing.
 - `revoke_link`: the page, embed and HLS stream stop working for everyone, for good.
 - `delete_alias`: links that follow the alias stop playing.
-- `sync_assets` with `delete_missing: true`: deletes assets under the prefix that aren't listed.
-- Any upload, import or generation with `overwrite`: the asset that was at the name is gone.
+- `sync_files` with `delete_missing: true`: deletes files under the prefix that aren't listed.
+- Any upload, import or generation with `overwrite`: the file that was at the path is replaced.
 
-You can undo a `move_asset` by moving the asset back. Documents keep the old name after a rename.
-Their committed versions keep playing, but the next edit fails with `document.asset_not_found`
-until you change the name in the JSX or move the asset back. Tell the user that when you rename.
+You can undo a `move_file` by moving the file back. `.rmate` files keep the old path after a rename.
+Their committed versions keep playing, but the next edit fails with `file.media_not_found`
+until you change the path in the JSX or move the file back. Tell the user that when you rename.
 
 To delete many things, list them all, get one confirmation for the whole list, then call the
-delete tool once per item. Never use `sync_assets` with an empty `files` list to clear a folder.
+delete tool once per item. Never use `sync_files` with an empty `files` list to clear a folder.
 
 To find out whether something exists, use a read tool, not one the organization pays credits for,
 such as `create_export`.
@@ -175,11 +177,11 @@ as below. For a code not listed here, the page at `doc_url` explains it.
 | `unauthorized` | The sign-in has expired or the API key no longer works | Ask the user to reconnect Rendermate. |
 | `internal` | Something failed on Rendermate's side | Retry once. If it fails again, tell the user which step failed, with its `request_id`, and carry on with what works. |
 | `invalid_request` | An argument is wrong | Read the message, fix the argument and try once more. |
-| `version.conflict` | Someone committed a new version after your `base_version` | Read the document again and redo the edit (see `rendermate-documents`). |
+| `file.version_conflict` | Someone committed a new version after your `base_version` | Read the file again and redo the edit (see `rendermate-documents`). |
 | `credits.empty` | The organization has no credits left, so frames, filmstrips, playback, generations, cloud recorders, upload tokens, uploads of new files and imports can't start, and an export that needs a new render fails with this error | Don't retry, and don't try another rendering tool in its place. Give the user `billing_url` from `get_credits`, where an organization admin adds credits on the dashboard's **billing** page. Carry on with edits, which are free. |
 | `billing.card_required` | The organization has no card on file, which uploads of new files, imports, cloud recorders and generations need | Don't retry. Give the user `billing_url` from `get_credits`, where an organization admin adds a card on the dashboard's **billing** page (buying credits saves one too). Carry on with work that doesn't store files. |
-| `asset.name_taken` | The name is in use and `overwrite` wasn't set | Pick a new name, or ask before overwriting. |
-| `asset.not_found`, `…not_found` | Nothing has that name or ID | List to find the right one. Don't guess. If you got the ID from another tool, and other calls with it work, don't retry. Tell the user which step failed. |
+| `file.name_taken` | The path is in use and `overwrite` wasn't set | Pick a new path, or ask before overwriting. |
+| `file.not_found`, `…not_found` | Nothing has that path or ID | List to find the right one. Don't guess. If you got the ID from another tool, and other calls with it work, don't retry. Tell the user which step failed. |
 
 After one corrected retry, explain the problem to the user instead of retrying again. When the
 tool you'd use to recover (such as a list) isn't available either, say what you couldn't check

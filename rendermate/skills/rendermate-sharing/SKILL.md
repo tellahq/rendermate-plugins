@@ -1,11 +1,11 @@
 ---
 name: rendermate-sharing
-description: Covers previewing, sharing, embedding and exporting Rendermate videos, with create_preview, create_link, list_links, get_link, update_link, get_link_playback, revoke_link, set_alias, update_document, create_export, get_export and cancel_export. Use when you make or edit a video the user should watch, or when the user wants a link to send, an embed for a website, a review copy for a client, an MP4 or M4A file, an HLS stream for their own player, or to update, expire or take down something already shared.
+description: Covers previewing, sharing, embedding and exporting Rendermate videos, with create_preview, create_link, list_links, get_link, update_link, get_link_playback, revoke_link, set_alias, update_file, create_export, get_export and cancel_export. Use when you make or edit a video the user should watch, or when the user wants a link to send, an embed for a website, a review copy for a client, an MP4 or M4A file, an HLS stream for their own player, or to update, expire or take down something already shared.
 ---
 
 # Sharing and exporting Rendermate videos
 
-A document plays only in a preview or through a link. An export is a file to download. Pick by
+A `.rmate` file plays only in a preview or through a link. An export is a file to download. Pick by
 what the user needs:
 
 | The user wants | Use | What they get |
@@ -15,8 +15,8 @@ what the user needs:
 | To play it in their own player | `create_link`, then `get_link_playback` | A signed HLS playlist URL that expires |
 | A file to download, upload elsewhere or keep | `create_export`, then `get_export` | An MP4 or M4A download URL that expires in about a day |
 
-While you make or edit a video, the preview is the default: `create_document` and
-`edit_document` return a preview link of the version they saved, and you give the user the newest
+While you make or edit a video, the preview is the default: `upload_file` and
+`edit_file` return a preview link of the version they saved, and you give the user the newest
 one without being asked. Export only when the user asks for a file to download, upload elsewhere or send as a
 file, and make a link only when they want one to share or embed. A request to make, finish,
 polish, show or send over a video asks for a preview.
@@ -24,8 +24,8 @@ polish, show or send over a video asks for a preview.
 In clients that show MCP Apps, these tools also show the user a card in the chat. Still give the
 user the URL.
 
-`create_preview`, `create_link` and `create_export` take the document and either a `version` (a
-number) or an `alias` (such as `latest`, the default), never both. The other link tools take the
+`create_preview`, `create_link` and `create_export` take `file` (path or ID) and either a `version`
+(a number) or an `alias` (such as `latest`, the default), never both. The other link tools take the
 link's `link_id`.
 
 ## Fixed version or following an alias
@@ -48,18 +48,18 @@ plays. To play something else, move its alias or make a new link.
 
 ## Previews
 
-`create_preview` with `document_id` (and `version` or `alias`) returns a `url` on rendermate.com
-that plays the document live, and `expires_at`, 12 hours later. A preview of an alias updates as
+`create_preview` with `file` (and `version` or `alias`) returns a `url` on rendermate.com
+that plays the `.rmate` file live, and `expires_at`, 12 hours later. A preview of an alias updates as
 the alias moves, so the user can watch your edits as you commit them. A preview shows up in no
 list. For anything that must last, make a link.
 
 ## Links
 
-1. `create_link` with `document_id`, the target, and optionally `name` (such as "For Acme's
+1. `create_link` with `file`, the target, and optionally `name` (such as "For Acme's
    review"), `description`, `autoplay`, `controls`, `expires_at` (RFC 3339) and `password`.
    Without `expires_at`, the link doesn't expire. When someone pastes the link into Slack, X or
-   iMessage, the unfurl shows the link's name and description, or the document's when the link
-   has none. Set the document's with `update_document`. A link with a password unfurls without
+   iMessage, the unfurl shows the link's name and description, or the file's when the link
+   has none. Set the file's description with `update_file`. A link with a password unfurls without
    either.
 2. Give the user `url`, the link's page, to send, or `embed_url` to put in an iframe on their site:
    `<iframe src="<embed_url>" allow="autoplay; fullscreen" allowfullscreen></iframe>`.
@@ -81,7 +81,7 @@ instead of storing it.
 
 ## Exports
 
-1. `create_export` with `document_id` and the target. Rendermate makes an MP4, or with
+1. `create_export` with `file` and the target. Rendermate makes an MP4, or with
    `format: "m4a"` the sound alone as an M4A. Rendermate always exports a version that has only
    sound as an M4A. The tool returns the export, `running`, or `succeeded` when an identical
    export already finished.

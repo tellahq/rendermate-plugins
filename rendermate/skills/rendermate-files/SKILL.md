@@ -1,0 +1,165 @@
+---
+name: rendermate-files
+description: Covers getting files into a Rendermate workspace and managing them, with request_files, request_recording, choose_files, import_file, get_import, search_connected_files, upload_file, sync_files, create_upload_token, search_files, list_files, get_file, update_file, move_file and delete_file, plus get_frame where it produces images to save as files. Use when the user wants to upload, import, record, host, store, find, pick, download, rename, organize or delete video, audio, image, text or `.rmate` files in Rendermate, or to let a browser or their own users upload recordings.
+---
+
+# Files in Rendermate
+
+A file in the workspace has a unique path such as `launch/intro.mp4` or `launch/Q3 update.rmate`
+and an immutable ID (`fil_…`, or `doc_…` for migrated `.rmate` files). Folders are path prefixes,
+so naming a file `launch/b-roll/city.mp4` makes both folders. A `.rmate` composition refers to a
+file as `rmfile://<path>`, such as `rmfile://launch/intro.mp4`. Text files (including `.rmate`,
+JSON, code and Markdown) are versioned automatically; binary files are stored content-addressed.
+
+## Choose how the file gets in
+
+| Where the file is | Use |
+| --- | --- |
+| At a URL on the public internet | `import_file` |
+| In the user's Google Drive or Dropbox | `search_connected_files`, then `import_file` with `file` |
+| On this machine, and you can run commands | `upload_file` (one file) or `sync_files` (a folder) |
+| Inline text or `.rmate` JSX you want to write | `upload_file` with `content` |
+| On this machine, with the `rendermate` CLI installed | `rendermate sync ./folder` or `rendermate files put` |
+| On the user's device, in a chat app | `request_files` |
+| Not made yet: the user wants to record their screen or camera | `request_recording` |
+| Already in the workspace, and the user should pick | `choose_files` |
+| In a user's browser, such as a recording page | `create_upload_token`, then the page uploads |
+| Attached to the chat, with no URL and no shell | `request_files`. Where its card doesn't show, ask for a link to the file, or ask the user to upload it on the dashboard's **files** page. |
+
+Never paste binary file contents into a tool argument. Upload binary files instead.
+
+## Ask the user for files, a recording or a pick
+
+In clients that show MCP Apps, `request_files`, `request_recording` and `choose_files` show the
+user a card in the chat. Each takes an optional `folder` (such as `launch/`).
+
+- `request_files`: the user chooses or drops files on the card, and the card uploads each one
+  as `<folder><file name>`. When the user is done, the card posts a message in the chat with the
+  new files' paths.
+- `request_recording`: the card's **record** button opens Rendermate's recorder in the user's
+  browser. The recorder uploads the recording into `recordings/` unless you pass a `folder`. It's
+  one video, plus a separate camera video when the user records both. When the card says they're
+  done, call `list_files` on the folder to find it.
+- `choose_files`: the user selects files in the folder, and you get the chosen paths. To look
+  through files yourself, use `list_files`.
+
+Wait for the card's message before you use the files. If the user doesn't see a card, follow the
+tool's result. `request_files` gives a link to the dashboard's **files** page. For
+`choose_files`, ask which files to use. For `request_recording`, ask the user to record with any
+app and send the file with `request_files`.
+
+## Import from a URL
+
+1. Call `import_file` with `path` and `url`. It returns an import whose `status` is `running`.
+2. Call `get_import` with its `id` until `status` is `succeeded` (the result includes the `file`) or
+   `failed` (its `error` says why, such as a URL that isn't public or a file over 5 GB). On each
+   call, Rendermate waits up to 45 seconds for the import to finish, so call again right away
+   without pausing.
+
+The URL must point to the file itself, not a web page about it. An import from a video site's
+page, or from a link that needs a sign-in, fails. If the path is taken, the import fails with `file.name_taken`
+unless you pass `overwrite: true`. Ask the user before you overwrite.
+
+## Import from Google Drive or Dropbox
+
+1. Call `search_connected_files` with `connection` (`google_drive` or `dropbox`) and words from the
+   file's name as `query`. Each file has an `id`, a `name` and, for Dropbox, a `path`. When
+   several files match, ask the user which one they mean.
+2. Call `import_file` with `path` and `file`: `{"connection": "dropbox", "id": "<the file's id>"}`.
+   Then follow it with `get_import` as for a URL.
+
+The user connects Google Drive and Dropbox on the Rendermate dashboard's **integrations** page.
+If the call fails with `connection.not_connected`, they haven't connected that service yet. If it
+fails with `connection.needs_reauthorization`, they need to connect it again. Tell them where, and
+try again once they have. `connection.member_required` means the API key belongs to the
+workspace, not to a member: these files need a member's own key or a signed-in member. Google
+Docs, Sheets and Slides aren't files you can import. Ask the user to download one as a file first.
+
+## Upload a file you have locally
+
+For text files (including `.rmate`, JSON, TypeScript, Markdown), you can pass `content` directly to
+`upload_file` with `path`. For binary files or files on disk:
+
+1. Compute the file's SHA-256 (lowercase hex) and size in bytes, for example
+   `sha256sum intro.mp4` and `stat -c%s intro.mp4` (`shasum -a 256` and `stat -f%z` on macOS).
+2. Call `upload_file` with `path`, `sha256` and `size`. It returns a `status`:
+   - `recorded`: the workspace already had the content. Done.
+   - `upload_required`: send the file with exactly the `upload.method`, `upload.url` and every
+     header in `upload.headers`, for example
+     `curl -X PUT --data-binary @intro.mp4 -H 'content-length: …' -H 'content-type: …' -H 'x-amz-checksum-sha256: …' '<url>'`.
+     Then call `upload_file` again with the same arguments to finish the upload.
+   - `multipart_upload_required` (files over 100 MiB): split the file into parts of
+     `multipart.part_size` bytes (the last part is the rest), PUT part *n* to `multipart.parts[n-1].url`
+     with its headers, and keep the `ETag` response header of each PUT. Then call `upload_file`
+     again with the same arguments plus
+     `multipart: {"upload_id": "…", "parts": [{"part_number": 1, "etag": "…"}, …]}`.
+3. The upload URL expires at `upload.expires_at`. If it has passed, call `upload_file` again for a
+   fresh one.
+
+If the path is taken, `upload_file` fails with `file.name_taken` unless you pass
+`overwrite: true`. Ask the user before you overwrite.
+
+To upload a binary file that's still being written, such as a live recording, as it grows:
+
+1. Call `upload_file` without `sha256` and `size` to get a multipart upload.
+2. PUT every full part.
+3. Ask for more part URLs with `multipart: {"upload_id": "…", "from": <next part number>}`.
+4. Finish with the `sha256`, the `size` and every part's ETag.
+
+## Upload a folder
+
+`sync_files` makes a workspace folder match a local one in one call:
+
+1. Call it with `prefix` (the workspace folder, ending in `/`) and `files`: each file's `path`
+   relative to the folder, `sha256` and `size`, up to 1000 files.
+2. The result lists the files the workspace already has in `recorded`. Upload each file in
+   `uploads` with its `upload` (or `multipart`), as above.
+3. Call `sync_files` again with the same files, adding `multipart` to files that had multipart
+   uploads, until `uploads` is empty.
+
+`delete_missing: true` also deletes the folder's files that aren't in `files`. Use it only when
+the user asked for an exact mirror, and first say what it deletes.
+
+## Let a browser upload
+
+`create_upload_token` makes a short-lived upload token for a page that uploads on its own, such as
+one built with `@rendermate/recorder`. Pass a `prefix` the uploads must start with (such as
+`recordings/<user id>/`), and optionally `max_size` and `expires_in`, from 60 to 86400 seconds
+(default 900, 15 minutes). The page sends the token as `Authorization: Bearer <token>` to
+`PUT https://api.rendermate.com/v1/files/{path}`. An upload with the token can't replace an existing file.
+Hand the token to the page's code, never to an end user in chat.
+
+## Find, read and organize
+
+- `search_files` finds files by words in their paths, such as `intro final`, best match first,
+  across every folder or under `prefix`. Every word must appear in the path. Narrow it with
+  `kind` (`document`, `video`, `audio`, `image`, `text` or `other`) or `updated_after`; with only
+  those, the newest come first. It returns at most `limit` files (default 25, up to 100) and no
+  folders. A file written in the last few seconds may not show yet: list its folder instead.
+- `list_files` lists one folder like a directory: `files` and `folders`. Pass `prefix`
+  (such as `launch/`) to look inside a folder, `delimiter: ""` to list everything under it at once,
+  and `after` with the previous page's `next` for more.
+- `get_file` gives a file's ID, size, content type, SHA-256, `etag`, `width` and `height` (images
+  and videos), `duration` (video and sound), `version` and `content` (text files), what made it
+  (`source`, such as a generation or an import), and a `download_url` that expires soon.
+- `update_file` sets a file's `description` (shown on link unfurls for `.rmate` files) or moves it
+  to `new_path`.
+- `move_file` renames a file, or moves a folder when both `from` and `to` end in `/`. It moves
+  up to 500 of a folder's files a call; while `more` is true, call it again with the same paths.
+  `.rmate` files keep pointing at the old path. Their committed versions keep playing, but the next
+  edit fails with `file.media_not_found` until you update the path with `edit_file`.
+  Before a move, look for `rmfile://<path>` in the `.rmate` files you know of (`get_file`). If you
+  can't check them, say so and ask the user whether a video uses the file.
+- `delete_file` deletes one file. Versions that use a media file keep playing, but the next edit of
+  those `.rmate` files fails with `file.media_not_found`. Deleting a `.rmate` file removes every
+  version, alias and link. To delete several, list them, confirm the whole list once, then delete
+  them one by one. `delete_file` returns the record of the file it deleted.
+
+## Naming
+
+- Use readable paths with the real file extension: `launch/intro.mp4`, `brand/logo.png`,
+  `launch/Q3 update.rmate`. Rendermate sets the content type from the extension unless you pass
+  `content_type`.
+- Keep a video's files under one folder, so they're easy to list and move.
+- Rendermate saves a generation's files under `generations/<id>/` unless you give the generation
+  an `output`. Frames from `get_frame` aren't files: to keep one, `import_file` its `url`.

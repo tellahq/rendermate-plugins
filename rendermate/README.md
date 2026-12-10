@@ -7,9 +7,8 @@ teach the model to use it.
 
 With it, the model can:
 
-- import and upload files into your workspace as assets, and organize them in folders
-- create videos and change them: cut and trim clips, add titles, images, music and transitions,
-  and Rendermate keeps every change as a version you can go back to
+- import and upload files into your workspace, and organize them in folders
+- create and edit `.rmate` video compositions (cut and trim clips, add titles, images, music and transitions) and other text files, with every change kept as a numbered version you can go back to
 - render a still frame of any moment to check an edit
 - share a video as a link with a page, an embed and an HLS stream, and export it as an MP4 or M4A
 - transcribe recordings, with word timings and speaker labels
@@ -45,8 +44,8 @@ generation.
 | Skill | What it covers |
 | --- | --- |
 | `rendermate` | The workspace, which tool fits which goal, errors, long-running calls and credits |
-| `rendermate-assets` | Importing, uploading, listing, moving and deleting assets |
-| `rendermate-documents` | Making and editing videos as documents, versions, aliases and forks |
+| `rendermate-files` | Importing, uploading, listing, moving and deleting files |
+| `rendermate-documents` | Making and editing `.rmate` videos, versions, aliases and forks |
 | `rendermate-sharing` | Previews, links, embeds, HLS streams and exports |
 | `rendermate-transcription` | Transcripts with word timings and speakers |
 | `rendermate-generation` | In ChatGPT and Codex: video, voice-overs, sound effects, music, dubbing and cutouts |

@@ -1,21 +1,21 @@
 ---
 name: rendermate-transcription
-description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with a transcription model's own tool (create_generation__elevenlabs__scribe_v2, create_generation__assemblyai__universal_2 or create_generation__nvidia__parakeet_tdt_0_6b_v3), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
+description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with a transcription model's own tool (create_generation__elevenlabs__scribe_v2, create_generation__assemblyai__universal_2 or create_generation__nvidia__parakeet_tdt_0_6b_v3), get_generation, list_generations, list_files and get_file. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
 ---
 
 # Transcribing with Rendermate
 
-A transcription is a generation. You pass the recording as an asset, and Rendermate saves the
-transcript as a new asset, `transcript.json`.
+A transcription is a generation. You pass the recording as a file, and Rendermate saves the
+transcript as a new file, `transcript.json`.
 
 ## How to transcribe a recording
 
-1. **Have the recording as an asset.** If it isn't one yet, import or upload it first (see the
-   `rendermate-assets` skill). You can pass a video file, and the model transcribes its sound.
+1. **Have the recording in the workspace.** If it isn't one yet, import or upload it first (see the
+   `rendermate-files` skill). You can pass a video file, and the model transcribes its sound.
 2. **Start it.** Call `create_generation__elevenlabs__scribe_v2` with the arguments below.
    `create_generation__assemblyai__universal_2` and
    `create_generation__nvidia__parakeet_tdt_0_6b_v3` take the same ones:
-   - `audio`: the recording's asset name
+   - `audio`: the recording's file path
    - `speakers: true` for an interview, meeting or anything with more than one voice, and
      `speakers_expected` when the user says how many
    - `language`, such as `en`, when the user names it. Without it, the model detects the language.
@@ -31,12 +31,12 @@ transcript as a new asset, `transcript.json`.
    - When it `failed`, its `error` says why. If the error names the model's provider, such as
      `no provider took it (…)` or `assemblyai: …`, try another model's tool once. If that fails too, tell the user. An empty
      `usage` means the provider reported no usage.
-4. **Read it.** The generation's `outputs` list the transcript asset. Call `get_asset` on it
-   for a `download_url`. If you can make web requests, fetch that URL to read the JSON.
+4. **Read it.** The generation's `outputs` list the transcript file. Call `get_file` on it
+   to read its `content` (or fetch `download_url`).
 
 The user's organization pays credits for each transcription, by the length of the audio. Before
 you transcribe a recording, look for an earlier transcript, so the organization doesn't pay twice.
-Check `list_generations` for a transcription of the same asset, and `list_assets` in the
+Check `list_generations` for a transcription of the same file, and `list_files` in the
 recording's folder.
 
 ## What the transcript contains
