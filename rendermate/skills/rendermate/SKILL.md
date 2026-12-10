@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, start_recording, stop_recording, stop_cloud_recorder), and transcribe_recording, measure_audio, measure_video or create_generation, list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe-v2 or create_generation__rendermate__audio-levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -44,26 +44,22 @@ Everything lives in one **workspace**:
 | Watch the video while you make or edit it (the default) | `create_preview` | `rendermate-sharing` |
 | Share or embed a finished video | `create_link` (and `set_alias`) | `rendermate-sharing` |
 | Download or upload a file, or send it as one (only when they ask) | `create_export`, then `get_export` | `rendermate-sharing` |
-| Transcribe a recording | `transcribe_recording`, or `create_generation` | `rendermate-transcription` |
-| Measure a recording or video to edit from data: loudness, silences, speech, beats, shots, faces, on-screen text | `measure_audio`, `measure_video`, or `create_generation` | this skill |
+| Transcribe a recording | `create_generation__elevenlabs__scribe-v2` | `rendermate-transcription` |
+| Measure a recording or video to edit from data: loudness, silences, speech, beats, shots, faces, on-screen text | An analysis model's tool, such as `create_generation__rendermate__audio-levels` | this skill |
 
 Before you start that kind of work, load the skill in the last column.
 
 ## Measure before you cut
 
 To cut pauses, cut on the beat, find shots or keep a face in frame, measure the asset instead of
-guessing. `measure_audio` and `measure_video` run an analysis model, such as
-`rendermate/audio-levels` for loudness and silences, `rendermate/beats` for beats,
-`transnet/transnet-v2` for shots or `opencv/yunet` for faces, and save one JSON data file. Wait
-with `get_generation`, then read the file from `get_asset`'s `download_url`. Every time in it is
-seconds of the source, and its `$schema` URL describes every field. Each call is billed per minute
-of the range, so pass `start` and `end` for the part you need, and keep the file to read again.
-
-If your tools have `create_generation` instead of `measure_audio`, `measure_video` and
-`transcribe_recording`, pass it the `model`, the asset in `inputs` with the role the model names
-(`source` for an analysis model, `audio` for a transcription), and the rest in `params`.
-`list_models` with `kind` `audio_analysis`, `video_analysis` or `transcription` lists the models,
-and `get_model` gives each one's input roles and params.
+guessing. Each analysis model has its own tool, named `create_generation__` and the model's ID
+with `/` written `__` and `.` written `_`: `rendermate/audio-levels` for loudness and silences
+(`create_generation__rendermate__audio-levels`), `rendermate/beats` for beats,
+`transnet/transnet-v2` for shots or `opencv/yunet` for faces. Pass the asset as `source`. Each
+saves one JSON data file. Wait with `get_generation`, then read the file from `get_asset`'s
+`download_url`. Every time in it is seconds of the source, and its `$schema` URL describes every
+field. Each call is billed per minute of the range, so pass `start` and `end` for the part you
+need, and keep the file to read again.
 
 To balance a voice-over and music, measure each asset's loudness with `rendermate/audio-levels`
 and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor`. Don't
@@ -101,7 +97,7 @@ export.
 
 ## Calls that finish in the background
 
-`import_asset`, `create_export` and every generation tool, such as `transcribe_recording` or `create_generation`, return
+`import_asset`, `create_export` and every model's tool, such as `create_generation__elevenlabs__scribe-v2`, return
 at once with an import, export or generation that's still running. Check it with `get_import`,
 `get_export` or `get_generation` until its status is final:
 

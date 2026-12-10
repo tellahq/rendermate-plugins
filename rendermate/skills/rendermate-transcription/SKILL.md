@@ -1,6 +1,6 @@
 ---
 name: rendermate-transcription
-description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with transcribe_recording (or create_generation and list_models where your tools have them), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
+description: Covers transcribing recordings in a Rendermate workspace into text with word timings and speakers, with a transcription model's own tool (create_generation__elevenlabs__scribe-v2, create_generation__assemblyai__universal-2 or create_generation__nvidia__parakeet-tdt-0_6b-v3), get_generation, list_generations, list_assets and get_asset. Use when the user wants a transcript, subtitles or captions text, show notes, a summary or quotes from a video or audio file, or word timings to cut a video by what was said.
 ---
 
 # Transcribing with Rendermate
@@ -12,10 +12,9 @@ transcript as a new asset, `transcript.json`.
 
 1. **Have the recording as an asset.** If it isn't one yet, import or upload it first (see the
    `rendermate-assets` skill). You can pass a video file, and the model transcribes its sound.
-2. **Start it.** Call `transcribe_recording` with the arguments below. If your tools have
-   `create_generation` instead, call it with a `model` that `list_models` lists with `kind`
-   `transcription`, the recording in `inputs` with the role `audio`, `output`, and the rest in
-   `params`:
+2. **Start it.** Call `create_generation__elevenlabs__scribe-v2` with the arguments below.
+   `create_generation__assemblyai__universal-2` and
+   `create_generation__nvidia__parakeet-tdt-0_6b-v3` take the same ones:
    - `audio`: the recording's asset name
    - `speakers: true` for an interview, meeting or anything with more than one voice, and
      `speakers_expected` when the user says how many
@@ -23,14 +22,14 @@ transcript as a new asset, `transcript.json`.
    - `output`: where to save it, such as next to the recording at
      `interviews/ceo.transcript.json`. Without it, Rendermate saves the
      transcript under `generations/<id>/`.
-   - `model` only when the user asks for one, or when the default failed (step 3)
+   - another model's tool only when the user asks for one, or when the first failed (step 3)
 3. **Wait for it.** It returns a generation. Call `get_generation` with its `id` until
    `status` is `succeeded`, `failed` or `cancelled`. On each call, Rendermate waits up to 45
    seconds for the transcription to finish, so call again right away without pausing. A
    transcription usually takes a fraction of the recording's length. If it's still running after
    a few checks, tell the user and offer to check again.
    - When it `failed`, its `error` says why. If the error names the model's provider, such as
-     `no provider took it (…)` or `assemblyai: …`, try another `model` once. If that fails too, tell the user. An empty
+     `no provider took it (…)` or `assemblyai: …`, try another model's tool once. If that fails too, tell the user. An empty
      `usage` means the provider reported no usage.
 4. **Read it.** The generation's `outputs` list the transcript asset. Call `get_asset` on it
    for a `download_url`. If you can make web requests, fetch that URL to read the JSON.

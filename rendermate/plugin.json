@@ -80,7 +80,7 @@
             {
               "description": "Transcribe a recording with speakers",
               "prompt": "Transcribe samples/interview.mp4 and label the speakers.",
-              "tools_triggered": "transcribe_recording, get_generation",
+              "tools_triggered": "create_generation__elevenlabs__scribe-v2, get_generation",
               "expected_behavior": "Starts a transcription with speaker labels, checks it until it succeeds and reports the transcript asset Rendermate saved, with a short summary of what was said."
             }
           ],
