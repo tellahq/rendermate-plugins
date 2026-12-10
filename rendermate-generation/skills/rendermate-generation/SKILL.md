@@ -25,7 +25,7 @@ Rendermate saves what the model makes as new assets in the workspace.
 | Measurements of a video: shots, black or frozen frames, faces, on-screen text, lip sync, a moment matching a `prompt` | `measure_video` | `source` (a video), and optionally `start`, `end` |
 
 You can also pass every tool `model`, whose schema lists the choices (the first is the default),
-the model's params as their own arguments, and `output`, `overwrite` and `project_id`. Read the
+the model's params as their own arguments, and `output` and `overwrite`. Read the
 tool's schema for the exact params. Don't guess them. A `voice` is an ID: use one the schema, `get_model`
 or the user gives, copied exactly, never one recalled from memory. Where your tools have
 `get_model`, it lists a speech model's voices, and its `voice_search`, such as `warm british

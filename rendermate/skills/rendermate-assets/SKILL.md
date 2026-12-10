@@ -28,7 +28,7 @@ Never paste file contents into a tool argument. Upload the file instead.
 ## Ask the user for files, a recording or a pick
 
 In clients that show MCP Apps, `request_files`, `request_recording` and `choose_assets` show the
-user a card in the chat. Each takes an optional `folder` (such as `launch/`) and `project_id`.
+user a card in the chat. Each takes an optional `folder` (such as `launch/`).
 
 - `request_files`: the user chooses or drops files on the card, and the card uploads each one
   as `<folder><file name>`. When the user is done, the card posts a message in the chat with the
@@ -146,6 +146,6 @@ Hand the token to the page's code, never to an end user in chat.
 
 - Use readable paths with the real file extension: `launch/intro.mp4`, `brand/logo.png`. Rendermate
   sets the content type from the extension unless you pass `content_type`.
-- Keep a project's or a video's files under one folder, so they're easy to list and move.
+- Keep a video's files under one folder, so they're easy to list and move.
 - Rendermate saves a generation's files under `generations/<id>/` unless you give the generation
   an `output`. Frames from `get_frame` aren't assets: to keep one, `import_asset` its `url`.

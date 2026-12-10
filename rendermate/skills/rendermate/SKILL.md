@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, create_project, list_projects, cloud recorders (start_cloud_recorder, take_screenshot, start_recording, stop_recording, stop_cloud_recorder), and transcribe_recording, measure_audio, measure_video or create_generation, list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_asset, get_import, upload_asset, sync_assets, create_upload_token, request_files, request_recording, choose_assets, list_assets, get_asset, move_asset, delete_asset, create_document, get_document, edit_document, delete_document, list_versions, get_frame, get_filmstrip, fork_document, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, start_recording, stop_recording, stop_cloud_recorder), and transcribe_recording, measure_audio, measure_video or create_generation, list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -8,7 +8,6 @@ description: Covers Rendermate's MCP server, with get_account, get_credits, list
 Everything lives in one **workspace**:
 
 - **Assets**: files named by paths, such as `launch/intro.mp4`. Folders are name prefixes.
-- **Projects**: groups of documents and assets.
 - **Documents**: versioned video edits. Each edit is a commit that makes a new version, and an
   **alias** (such as the built-in `latest`) points at a version.
 - **Links**: a page, an embed and an HLS stream that play a document. Outside a preview, nothing
@@ -47,7 +46,6 @@ Everything lives in one **workspace**:
 | Download or upload a file, or send it as one (only when they ask) | `create_export`, then `get_export` | `rendermate-sharing` |
 | Transcribe a recording | `transcribe_recording`, or `create_generation` | `rendermate-transcription` |
 | Measure a recording or video to edit from data: loudness, silences, speech, beats, shots, faces, on-screen text | `measure_audio`, `measure_video`, or `create_generation` | this skill |
-| Keep work apart | `create_project`, `list_projects` | this skill |
 
 Before you start that kind of work, load the skill in the last column.
 
@@ -188,9 +186,3 @@ as below. For a code not listed here, the page at `doc_url` explains it.
 After one corrected retry, explain the problem to the user instead of retrying again. When the
 tool you'd use to recover (such as a list) isn't available either, say what you couldn't check
 and ask the user, rather than guessing.
-
-## Projects
-
-Every workspace has a default project. Rendermate puts work there when you leave out `project_id`. Create a
-project only when the user wants work kept apart, such as one per client. Then pass its
-`project_id` when you create documents, uploads, imports and generations for it.
