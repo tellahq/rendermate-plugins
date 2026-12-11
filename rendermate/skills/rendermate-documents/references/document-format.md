@@ -62,17 +62,20 @@ export default (
   give every node an `order` key (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`), and
   siblings have keys all or none (`validation.partial_order`): in one of those, give a node you add
   a key too.
-- **Files and fonts:** upload with `upload_file` or import with `import_file` first, then import
-  each file by its workspace path under a lowercase name its nodes use as the asset `id`
+- **Files, fonts and shaders:** upload with `upload_file` or import with `import_file` first, then
+  import each file by its workspace path under a lowercase name its nodes use as the asset `id`
   (`import intro from "launch/intro.mp4";`, then `assetId="intro"`, or `fontId: "inter"` in a text
   style). The extension tells the kind. Where it doesn't, say it with `with {type: "…"}`: one of
-  `media`, `image`, `svg`, `lottie`, `model`, `font` or `lut`, such as
+  `media`, `image`, `svg`, `lottie`, `model`, `font`, `lut`, `sksl` or `wgsl`, such as
   `import confetti from "fx/confetti.json" with {type: "lottie"};`. Images also accept
   `colorSpace`, LUTs accept `dimension`, and fonts give
   `with {family: "Inter", weight: "700", style: "normal"}`. Built-in variable fonts import
   from `"host://font/<slug>"` with no upload (the next section lists all 20). A file is always in
-  the workspace, never an HTTP or `data:` URL (`file.media_not_file`). Only inline shaders use
-  `export const assets = {shaders: […]};`. Each version pins the file content at commit time.
+  the workspace, never an HTTP or `data:` URL (`file.media_not_file`). Custom SkSL or WGSL shaders
+  can be declared once with ``const vignette = Doc.sksl`…`;`` (or ``Doc.wgsl`…`;``) and reused via
+  `shaderId: vignette`, written inline at ``shaderId: Doc.sksl`…` ``, or imported from a workspace
+  `.sksl`/`.wgsl` file (`import vignette from "shaders/vignette.sksl";`, pinned to its version at
+  save time). No manual `sha256` is needed. Each version pins the file content at commit time.
 - **Templates:** a `.rmate` file with arguments is
   `export default function ({title = "Title"}) { return (<timeline …>…</timeline>); }` and plays
   with its defaults. Import a `.rmate` file under a PascalCase name,
