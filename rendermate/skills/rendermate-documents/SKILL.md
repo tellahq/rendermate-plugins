@@ -1,6 +1,6 @@
 ---
 name: rendermate-documents
-description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_frame, get_filmstrip and delete_file. Use when the user wants to create a video, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
+description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to create a video, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
 ---
 
 # Editing `.rmate` videos and versioned text files
@@ -108,9 +108,16 @@ whole video, move its last keyframe's time.
 
 ## Checking your work
 
-- `get_frame` takes `file`, `time` in seconds, and optionally `version` or `alias`,
+- Pick the frame tool by what you're looking at: `get_file_frames` for an uploaded video file
+  (such as a clip before you edit it), `get_frame` for one moment of an `.rmate` file,
+  `get_filmstrip` for many moments or motion of an `.rmate` file, and a preview (see
+  `rendermate-sharing`) for the user to watch. `get_frame` and `get_filmstrip` render; don't wrap a video file in a `.rmate`
+  file just to see it.
+- `get_frame` takes `path`, `time` in seconds, and optionally `version` or `alias`,
   `width`/`height` and `format`. It returns the image, which you can look at, and a signed `url`.
-  To use the frame in a composition, save it with `import_file` from that `url`.
+  To use the frame as media, in a composition or as a model's input, pass `save_as` with a path
+  such as `stills/intro.png` to also save it as a workspace file. `get_file_frames` takes
+  `save_as` too, for a still of a video file.
 - The organization pays credits the first time you render a frame. Rendering the same frame of
   the same version again is free.
 - `get_filmstrip` returns many moments of a version in one image: 16 spread over the whole
@@ -122,8 +129,9 @@ whole video, move its last keyframe's time.
 - Once the first version is ready, and after each edit they should see, give the user the preview
   link `upload_file` or `edit_file` returned (see `rendermate-sharing`) without being
   asked. It plays that version, with its timing and sound. Export only when they ask for a file.
-- If `get_frame` or `get_filmstrip` returns `frame.rendering`, the render is still going. Call it
-  again right away with the same arguments. The organization pays for the render once.
+- If `get_frame` or `get_filmstrip` returns `frame.rendering`, or `get_file_frames` returns
+  `status` `pending`, it isn't ready yet. Call it again right away with the same arguments. The
+  organization pays once.
 - If `get_frame` fails, say so and don't describe a result you haven't seen. Offer a preview
   instead, and try the frame again later rather than at many other moments.
 

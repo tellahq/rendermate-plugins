@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -41,6 +41,7 @@ Everything lives in one **workspace**:
 | Have the user pick files | `choose_files` | `rendermate-files` |
 | Find or inspect files | `list_files`, `get_file` | `rendermate-files` |
 | Make or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file` | `rendermate-documents` |
+| See what a video file looks like, or keep a still of it | `get_file_frames` (`save_as` keeps it as a file) | `rendermate-documents` |
 | See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
 | Try a variant without touching the original | `fork_file` | `rendermate-documents` |
 | Watch the video while you make or edit it (the default) | `create_preview` | `rendermate-sharing` |

@@ -1,6 +1,6 @@
 ---
 name: rendermate-files
-description: Covers getting files into a Rendermate workspace and managing them, with request_files, request_recording, choose_files, import_file, get_import, search_connected_files, upload_file, sync_files, create_upload_token, search_files, list_files, get_file, update_file, move_file and delete_file, plus get_frame where it produces images to save as files. Use when the user wants to upload, import, record, host, store, find, pick, download, rename, organize or delete video, audio, image, text or `.rmate` files in Rendermate, or to let a browser or their own users upload recordings.
+description: Covers getting files into a Rendermate workspace and managing them, with request_files, request_recording, choose_files, import_file, get_import, search_connected_files, upload_file, sync_files, create_upload_token, search_files, list_files, get_file, update_file, move_file and delete_file, plus get_file_frames to see a video file, and get_frame and get_file_frames where they save frames as files. Use when the user wants to upload, import, record, host, store, find, pick, download, rename, organize or delete video, audio, image, text or `.rmate` files in Rendermate, or to let a browser or their own users upload recordings.
 ---
 
 # Files in Rendermate
@@ -162,4 +162,5 @@ Hand the token to the page's code, never to an end user in chat.
   `content_type`.
 - Keep a video's files under one folder, so they're easy to list and move.
 - Rendermate saves a generation's files under `generations/<id>/` unless you give the generation
-  an `output`. Frames from `get_frame` aren't files: to keep one, `import_file` its `url`.
+  an `output`. Frames aren't files: to keep one, pass `save_as` to `get_file_frames` (a still of
+  a video file) or `get_frame` (a still of an `.rmate` file), such as `stills/intro.png`.
