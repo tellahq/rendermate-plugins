@@ -28,6 +28,8 @@ Everything lives in one **workspace**:
 3. If the user expected another workspace, tell them to reconnect and pick it, or, if you connect
    with an API key, to use a key created in that workspace. Don't try to switch workspaces from
    inside the conversation.
+4. If you use the `rendermate` CLI, it signs in apart from this connection and can be in another
+   workspace (see `rendermate-files`).
 
 ## Pick the tool for the goal
 
@@ -35,6 +37,7 @@ Everything lives in one **workspace**:
 | --- | --- | --- |
 | Put a file from the web into the workspace | `import_file`, then `get_import` | `rendermate-files` |
 | Upload files from this machine | `upload_file` or `sync_files` | `rendermate-files` |
+| Record or upload from a shell on the user's Mac | The `rendermate` CLI (`rendermate record`, `rendermate sync`) | `rendermate-files` |
 | Let a browser or end user upload | `create_upload_token` | `rendermate-files` |
 | Get files from the user's device in a chat app | `request_files` | `rendermate-files` |
 | Have the user record their screen or camera | `request_recording` | `rendermate-files` |

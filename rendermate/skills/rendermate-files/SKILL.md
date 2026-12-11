@@ -1,6 +1,6 @@
 ---
 name: rendermate-files
-description: Covers getting files into a Rendermate workspace and managing them, with request_files, request_recording, choose_files, import_file, get_import, search_connected_files, upload_file, sync_files, create_upload_token, search_files, list_files, get_file, update_file, move_file and delete_file, plus get_file_frames to see a video file, and get_frame and get_file_frames where they save frames as files. Use when the user wants to upload, import, record, host, store, find, pick, download, rename, organize or delete video, audio, image, text or `.rmate` files in Rendermate, or to let a browser or their own users upload recordings.
+description: Covers getting files into a Rendermate workspace and managing them, with request_files, request_recording, choose_files, import_file, get_import, search_connected_files, upload_file, sync_files, create_upload_token, search_files, list_files, get_file, update_file, move_file and delete_file, plus get_file_frames to see a video file, and get_frame and get_file_frames where they save frames as files, and the `rendermate` CLI, whose workspace you check against get_account. Use when the user wants to upload, import, record, host, store, find, pick, download, rename, organize or delete video, audio, image, text or `.rmate` files in Rendermate, or to let a browser or their own users upload recordings.
 ---
 
 # Files in Rendermate
@@ -21,7 +21,7 @@ JSON, code and Markdown) are versioned automatically; binary files are stored co
 | Inline text or `.rmate` JSX you want to write | `upload_file` with `content` |
 | On this machine, with the `rendermate` CLI installed | `rendermate sync ./folder` or `rendermate files put` |
 | On the user's device, in a chat app | `request_files` |
-| Not made yet: the user wants to record their screen or camera | `request_recording` |
+| Not made yet: the user wants to record their screen or camera | `request_recording`, or `rendermate record` with a shell on their Mac |
 | Already in the workspace, and the user should pick | `choose_files` |
 | In a user's browser, such as a recording page | `create_upload_token`, then the page uploads |
 | Attached to the chat, with no URL and no shell | `request_files`. Where its card doesn't show, ask for a link to the file, or ask the user to upload it on the dashboard's **files** page. |
@@ -47,6 +47,23 @@ Wait for the card's message before you use the files. If the user doesn't see a 
 tool's result. `request_files` gives a link to the dashboard's **files** page. For
 `choose_files`, ask which files to use. For `request_recording`, ask the user to record with any
 app and send the file with `request_files`.
+
+## The `rendermate` CLI
+
+With a shell on the user's computer, the `rendermate` CLI records and uploads; `rendermate --help`
+shows how. If it's missing, install it with `curl -fsSL https://rendermate.com/install.sh | sh`
+and ask the user to run `rendermate login`, which opens a browser.
+
+- The CLI signs in apart from this connection. Before you use it, check that
+  `rendermate whoami --json` shows `get_account`'s workspace. If not, ask the user to run
+  `rendermate login` and pick that workspace.
+- `rendermate record` (macOS) can't ask you what to record: pick devices from
+  `rendermate record --list-devices` and pass `--screen`, `--camera` or both (it adds the first
+  microphone unless you pass `--mic`). Run it in the background with `--json`, and when the user
+  says stop, send its process one `SIGTERM` (`kill <pid>`); a second one abandons the upload. Its
+  `done` event names the workspace folder, which you `list_files`.
+- The first time, it stops with an error naming the macOS setting the user must turn on. Once
+  they have, record again.
 
 ## Import from a URL
 
