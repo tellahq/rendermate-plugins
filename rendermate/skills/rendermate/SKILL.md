@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -138,17 +138,22 @@ coming soon and can't be started yet.
 1. Call `start_cloud_recorder` with `wait: true`. For an app the desktop doesn't have, pass `setup` with
    a `script` that installs it and a `cache` listing the paths it installs, so the next cloud recorder
    with the same setup restores them instead of running the script.
-2. Drive a browser with the `browser_` tools, or from code at its `cdp_url` with Playwright
+2. `wait` gives up after 45 seconds, and starting can take a few minutes when a machine has to boot.
+   While its `state` is `starting`, call `get_cloud_recorder` with its `id` until it's `ready`, or
+   `failed`, whose `error` says why. Each call waits up to 45 seconds; with a time limit on your code,
+   make one call per run. Don't stop it to start another, which starts no sooner and bills both. If
+   you lose its `id`, `list_cloud_recorders` lists the workspace's cloud recorders, newest first.
+3. Drive a browser with the `browser_` tools, or from code at its `cdp_url` with Playwright
    (`connectOverCDP`), Puppeteer or any CDP client. Drive a desktop with the `desktop_` tools.
    These tools, `take_screenshot` and `start_recording` take the cloud recorder's ID as `id`.
-3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`, which
+4. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`, which
    takes the IDs as `cloud_recorder_id` and `recording_id`. Both save their files in the cloud
    recorder's folder. While recording, scroll a page with
    `browser_scroll`'s `smooth: true` (a short eased glide) or `duration` (one steady speed, such as
    `to: "bottom"` with `duration: 20` for a whole page), so the video doesn't show it jump. Both
    run on the browser's compositor; a script scrolling the page frame by frame from CDP stalls
    whenever the page's main thread does.
-4. Call `stop_cloud_recorder` when you're done. Otherwise it stops itself after `timeout` (1 hour by
+5. Call `stop_cloud_recorder` when you're done. Otherwise it stops itself after `timeout` (1 hour by
    default), or after `idle_timeout` unused (10 minutes by default).
 
 ## Credits
