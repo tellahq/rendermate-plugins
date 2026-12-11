@@ -50,8 +50,9 @@ To start a new video, call `upload_file` with a `path` ending in `.rmate` (such 
 `launch/Q3 update.rmate`; no other file may have it), an optional one- or two-sentence `description`
 of at most 300 characters (Slack, X and iMessage show it when someone shares a link to the video)
 and, when you have it, the whole composition as `content`. Without `content`, the composition starts
-empty: 10 seconds of 1920×1080 at 30 fps. Read it, then fill it in with an edit. Later, you can
-change the description or path with `update_file` (without making a new version).
+empty: 10 seconds of 3840×2160 (4K) at 30 fps. Read it, then fill it in with an edit, setting the
+canvas to another shape first if the video needs one, such as 2160×3840 for vertical video. Later,
+you can change the description or path with `update_file` (without making a new version).
 
 ### An example edit
 

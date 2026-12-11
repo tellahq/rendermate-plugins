@@ -32,7 +32,7 @@ import inter from "host://font/inter" with {family: "Inter", weight: "700", styl
 export default (
   <timeline
     schemaVersion={27}
-    canvas={{width: 1920, height: 1080, frameRate: 30, duration: 10, colorSpace: "srgb", alphaMode: "premultiplied"}}
+    canvas={{width: 3840, height: 2160, frameRate: 30, duration: 10, colorSpace: "srgb", alphaMode: "premultiplied"}}
   >
     <fill id="background" paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
   </timeline>
@@ -42,6 +42,11 @@ export default (
 - **Keep `schemaVersion`** at the value in the document you read. A new document writes
   `schemaVersion={27}` and sets every `canvas` field, even when it only has sound, where width and
   height draw nothing.
+- **Size:** `canvas.width` and `canvas.height` are the video's size. An export renders at that size,
+  and a link streams every quality up to it, at most 4K. 4K is the default: 3840×2160, 2160×3840 for
+  vertical video or 2160×2160 for square. Choose another size when the video calls for one, such as
+  a size the user names or one that matches the footage. Positions are in canvas pixels, so choose
+  the size before you lay out nodes.
 - **Frame rate:** set `canvas.frameRate` to the frame rate of the video clips the document shows,
   such as 24 for AI-generated video clips. A clip at another rate repeats or skips frames and
   stutters.
@@ -112,17 +117,17 @@ A background, a shape and a text:
 ```
 
 ```jsx
-<shape id="dot" common={{start: 0, duration: 3}} geometry={{type: "circle", center: {x: 960, y: 540}, radius: 100}} paint={{style: "fill", source: {type: "solid", color: "#ffd84d"}}} />
+<shape id="dot" common={{start: 0, duration: 3}} geometry={{type: "circle", center: {x: 1920, y: 1080}, radius: 200}} paint={{style: "fill", source: {type: "solid", color: "#ffd84d"}}} />
 ```
 
 ```jsx
-<text id="title" common={{start: 0, duration: 3, opacity: fadeIn}} content={{type: "paragraph", text: "Hello world", position: {x: 120, y: 860}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} />
+<text id="title" common={{start: 0, duration: 3, opacity: fadeIn}} content={{type: "paragraph", text: "Hello world", position: {x: 240, y: 1720}, width: 3360, align: "left", style: {fontId: "inter", fontSize: 192, color: "#ffffff"}}} />
 ```
 
 A video or image. A video is silent without `audio`:
 
 ```jsx
-<media id="clip" common={{start: 0, duration: 4}} assetId="intro" destination={{x: 0, y: 0, width: 1920, height: 1080}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
+<media id="clip" common={{start: 0, duration: 4}} assetId="intro" destination={{x: 0, y: 0, width: 3840, height: 2160}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
 ```
 
 A group, whose children's times are on the same clock as the group's, not counted from its
