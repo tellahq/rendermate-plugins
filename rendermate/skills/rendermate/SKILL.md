@@ -64,8 +64,15 @@ with `/` written `__` and `.` and `-` written `_`: `rendermate/audio-levels` for
 `transnet/transnet-v2` for shots or `opencv/yunet` for faces. Pass the file path as `source`. Each
 saves one JSON data file. Wait with `get_generation`, then read the file with `get_file` (text
 files return `content` inline, or use `download_url`). Every time in it is seconds of the source,
-and its `$schema` URL describes every field. Each call is billed per minute of the range, so pass
-`start` and `end` for the part you need, and keep the file to read again.
+and its `$schema` URL describes every field. Each call is billed for the work, so pass `start` and
+`end` for the part you need, and keep the file to read again. `rendermate/lip-sync` takes neither:
+it reads the whole video and needs one large face on screen for 8 seconds or more at a stretch.
+
+A silence in `rendermate/audio-levels` is quieter than the room, so speech over music or room
+noise has none, and its result warns when its threshold is at or below the noise floor. For pauses
+in speech there, use `snakers4/silero-vad` (`create_generation__snakers4__silero_vad`), which
+gives the `speech` stretches to cut between, or a transcript's word timings. Read the
+generation's `warnings` before you edit from a data file: one that couldn't measure says why.
 
 To balance a voice-over and music, measure each file's loudness with `rendermate/audio-levels`
 and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor`. Don't

@@ -25,7 +25,7 @@ first one listed for a need below is the one to use unless the user asks for ano
 | Picked objects cut out | `create_generation__meta__sam_2_1_small` | `source`, `picks` |
 | The speaker looking at the camera | `create_generation__texel__eye_contact` | `source` (a video) |
 | Measurements of a sound: loudness, levels, silences, speech, beats | `create_generation__rendermate__audio_levels` and the other audio analysis models below | `source` (audio or a video), and optionally `start`, `end` |
-| Measurements of a video: shots, black or frozen frames, faces, on-screen text, lip sync, a moment matching a `prompt` | `create_generation__transnet__transnet_v2` and the other video analysis models below | `source` (a video), and optionally `start`, `end` |
+| Measurements of a video: shots, black or frozen frames, faces, on-screen text, lip sync, a moment matching a `prompt` | `create_generation__transnet__transnet_v2` and the other video analysis models below | `source` (a video), and optionally `start`, `end`; lip sync takes only `source` |
 
 Each tool also takes its model's params as their own arguments, and `output` and `overwrite`.
 Read the tool's schema for the exact params. Don't guess them. A `voice` is an ID: use one the
@@ -64,9 +64,17 @@ moment, whose tools are `create_generation__rendermate__audio_levels` and so on.
 The file's `$schema` URL describes its fields, as does `get_model` where your tools have it. When
 it succeeds, read the file with `get_file`, passing `query`, a path in jq's syntax such as
 `.summary`, `.silences` or `.silences[0].start`, for just that part; read without it, the file
-comes a window of lines at a time, with the line each field starts on. Every time in it is seconds of the source. Each call is billed per minute of the
-range, so measure only the range you need with `start` and `end`, and keep the file to read again
-instead of measuring again.
+comes a window of lines at a time, with the line each field starts on. Every time in it is seconds of the source. Each call is billed for the work, so
+measure only the range you need with `start` and `end`, and keep the file to read again instead of
+measuring again. `rendermate/lip-sync` takes no `start` or `end`: it reads the whole video, and
+needs one large face on screen for 8 seconds or more at a stretch, as in a talking head. Without
+one, it gives no `offset` and says why in the generation's `warnings`.
+
+A silence in `rendermate/audio-levels` is quieter than the room, so speech over music or room
+noise has none, and the generation warns when its threshold is at or below the noise floor. For
+pauses in speech there, use `snakers4/silero-vad`, which gives the `speech` stretches to cut
+between, or a transcript's word timings. Read a generation's `warnings` before you edit from its
+data file.
 
 ## Video params worth knowing
 
