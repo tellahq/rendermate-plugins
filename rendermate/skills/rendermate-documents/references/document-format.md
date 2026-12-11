@@ -25,7 +25,7 @@ import inter from "host://font/inter" with {family: "Inter", weight: "700", styl
 
 export default (
   <timeline
-    schemaVersion={28}
+    schemaVersion={27}
     canvas={{width: 1920, height: 1080, frameRate: 30, duration: 10, colorSpace: "srgb", alphaMode: "premultiplied"}}
   >
     <fill id="background" paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
@@ -33,8 +33,9 @@ export default (
 );
 ```
 
-- **Keep `schemaVersion`** at the value in the document you read. A new document names it, and
-  sets every `canvas` field, even when it only has sound, where width and height draw nothing.
+- **Keep `schemaVersion`** at the value in the document you read. A new document writes
+  `schemaVersion={27}` and sets every `canvas` field, even when it only has sound, where width and
+  height draw nothing.
 - **Frame rate:** set `canvas.frameRate` to the frame rate of the video clips the document shows,
   such as 24 for AI-generated video clips. A clip at another rate repeats or skips frames and
   stutters.
@@ -45,13 +46,19 @@ export default (
   `common.duration` are in seconds on the enclosing composition's clock (the canvas's, or a
   `composition`'s own) and cannot exceed `canvas.duration`. A `group` keeps that clock: its
   children's `start` is not counted from the group's.
-  `common.order` sets sibling paint order (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`;
-  `a` takes 1 digit, `b` 2, `c` 3). Omit `order` on `<audio>` nodes and `<sequence>` children.
+- **Paint order:** siblings draw in the order they're written, so a later node draws over an
+  earlier one. To bring a node forward, move its element. Write no `common.order`. Older documents
+  give every node an `order` key (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`), and
+  siblings have keys all or none (`validation.partial_order`): in one of those, give a node you add
+  a key too.
 - **Files and fonts:** upload with `upload_file` or import with `import_file` first, then import
   each file by its workspace path under a lowercase name its nodes use as the asset `id`
-  (`import intro from "launch/intro.mp4";`, `assetId={intro}`). The extension tells the kind, or
-  add `with {type: "image"}`; images also accept `colorSpace`, LUTs accept `dimension`, and fonts
-  give `with {family: "Inter", weight: "700", style: "normal"}`. Built-in variable fonts import
+  (`import intro from "launch/intro.mp4";`, then `assetId="intro"`, or `fontId: "inter"` in a text
+  style). The extension tells the kind. Where it doesn't, say it with `with {type: "…"}`: one of
+  `media`, `image`, `svg`, `lottie`, `model`, `font` or `lut`, such as
+  `import confetti from "fx/confetti.json" with {type: "lottie"};`. Images also accept
+  `colorSpace`, LUTs accept `dimension`, and fonts give
+  `with {family: "Inter", weight: "700", style: "normal"}`. Built-in variable fonts import
   from `"host://font/<slug>"` with no upload (the next section lists all 20). A file is always in
   the workspace, never an HTTP or `data:` URL (`file.media_not_file`). Only inline shaders use
   `export const assets = {shaders: […]};`. Each version pins the file content at commit time.
@@ -59,8 +66,11 @@ export default (
   `export default function ({title = "Title"}) { return (<timeline …>…</timeline>); }` and plays
   with its defaults. Import a `.rmate` file under a PascalCase name,
   `import LowerThird from "templates/lower-third.rmate";`, and place it like a component with its
-  arguments as attributes: `<LowerThird id="speaker" common={{start: 4, duration: 4, order: "a5"}}
-  title="Michiel" />`. Rendermate saves the import with the version it found (`@3`), and saved
+  arguments as attributes: `<LowerThird id="speaker" common={{start: 4, duration: 4}}
+  title="Michiel" />`. An argument's default sets its kind: a number, a text, a boolean or a list
+  of texts as itself, and any other kind named, such as a colour `accent = Doc.color("#ffd84d")`
+  (`get_rmate_reference` with `name: "notation"` lists them all). A text default where a colour
+  goes is `validation.prop_type_mismatch`. Rendermate saves the import with the version it found (`@3`), and saved
   versions keep rendering it; import it again without `@` to take the newest. The
   `file.import_*` errors name what's wrong at the import's line.
 - **Animation and reuse:** keyframe curves, constants, components, `<repeat>` and `.map` (see
@@ -69,8 +79,8 @@ export default (
 ## Writing each kind of node
 
 Every example here is valid as written. Import workspace files and built-in fonts before
-`export default`, under the `id` their nodes use (`assetId={intro}`, `fontId={inter}`). The
-extension tells the kind; add `with {type: "image"}` when it doesn't:
+`export default`, under the `id` their nodes use (`assetId="intro"`, `fontId: "inter"`). The
+extension tells the kind; add `with {type: "…"}` when it doesn't:
 
 ```jsx
 import intro from "launch/intro.mp4";
@@ -92,38 +102,37 @@ font/space-grotesk (Space Grotesk).
 A background, a shape and a text:
 
 ```jsx
-<fill id="bg" common={{order: "a0"}} paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
+<fill id="bg" paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
 ```
 
 ```jsx
-<shape id="dot" common={{start: 0, duration: 3, order: "a2"}} geometry={{type: "circle", center: {x: 960, y: 540}, radius: 100}} paint={{style: "fill", source: {type: "solid", color: "#ffd84d"}}} />
+<shape id="dot" common={{start: 0, duration: 3}} geometry={{type: "circle", center: {x: 960, y: 540}, radius: 100}} paint={{style: "fill", source: {type: "solid", color: "#ffd84d"}}} />
 ```
 
 ```jsx
-<text id="title" common={{start: 0, duration: 3, order: "a3", opacity: fadeIn}} content={{type: "paragraph", text: "Hello world", position: {x: 120, y: 860}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} />
+<text id="title" common={{start: 0, duration: 3, opacity: fadeIn}} content={{type: "paragraph", text: "Hello world", position: {x: 120, y: 860}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} />
 ```
 
 A video or image. A video is silent without `audio`:
 
 ```jsx
-<media id="clip" common={{start: 0, duration: 4, order: "a1"}} assetId="intro" destination={{x: 0, y: 0, width: 1920, height: 1080}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
+<media id="clip" common={{start: 0, duration: 4}} assetId="intro" destination={{x: 0, y: 0, width: 1920, height: 1080}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
 ```
 
 A group, whose children's times are on the same clock as the group's, not counted from its
 `start`, so this circle shows from 1 to 3 seconds:
 
 ```jsx
-<group id="cards" common={{start: 1, duration: 3, order: "a4", opacity: 0.9}}><shape id="pip" common={{start: 1, duration: 2, order: "a0"}} geometry={{type: "circle", center: {x: 200, y: 200}, radius: 40}} paint={{style: "fill", source: {type: "solid", color: "#ffffff"}}} /></group>
+<group id="cards" common={{start: 1, duration: 3, opacity: 0.9}}><shape id="pip" common={{start: 1, duration: 2}} geometry={{type: "circle", center: {x: 200, y: 200}, radius: 40}} paint={{style: "fill", source: {type: "solid", color: "#ffffff"}}} /></group>
 ```
 
-Vector graphics are SVG written between the tags of an `svg` node, with `schemaVersion={27}` on
-the timeline. It draws SVG's shapes, paths, groups, text, gradients, patterns, masks, clip paths,
+Vector graphics are SVG written between the tags of an `svg` node. It draws SVG's shapes, paths, groups, text, gradients, patterns, masks, clip paths,
 markers, filters, `use` and `style`. Any attribute or text animates when its value is
 `Doc.keys(…)`, an expression, or a string joined with one; SVG's own `animate` elements are not
 read. `get_rmate_reference` with `name: "svg"` has the rest.
 
 ```jsx
-<svg id="badge" common={{start: 0, duration: 3, order: "a7"}} destination={{x: 660, y: 240, width: 600, height: 600}} viewBox="0 0 100 100"><circle cx={50} cy={50} r={Doc.keys([0, 10], [1, 45])} fill="#ffd84d" /><path d="M30 52 L45 66 L72 36" fill="none" stroke="#10233f" strokeWidth={6} transform={`rotate(${Doc.exp.time() * 90} 50 50)`} /></svg>
+<svg id="badge" common={{start: 0, duration: 3}} destination={{x: 660, y: 240, width: 600, height: 600}} viewBox="0 0 100 100"><circle cx={50} cy={50} r={Doc.keys([0, 10], [1, 45])} fill="#ffd84d" /><path d="M30 52 L45 66 L72 36" fill="none" stroke="#10233f" strokeWidth={6} transform={`rotate(${Doc.exp.time() * 90} 50 50)`} /></svg>
 ```
 
 Sound. Sound files live in `media`, and `gain` 1 is the original amplitude:
@@ -160,18 +169,23 @@ const BRAND = "#10233f"; const WORDS = ["Plan", "Record"];
 ```
 
 ```jsx
-function Label({text = "Label", y = 0}) { return (<Composition id="label" duration={3} width={1920} height={1080}><text id="t" common={{start: 0, duration: 3, order: "a0", opacity: Doc.keys([0, 0], [0.6, 1]), transform: {translateY: y}}} content={{type: "paragraph", text: text, position: {x: 120, y: 100}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} /></Composition>); }
+function Label({text = "Label", y = 0}) { return (<Composition id="label" duration={3} width={1920} height={1080}><text id="t" common={{start: 0, duration: 3, opacity: Doc.keys([0, 0], [0.6, 1]), transform: {translateY: y}}} content={{type: "paragraph", text: text, position: {x: 120, y: 100}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} /></Composition>); }
 ```
 
-Repeat a node or component 1 to 1024 times with `repeat`, or make one for each item of a list
-with `.map`:
+Repeat a node 1 to 1024 times with `repeat` and `count`, or a component once for each item of a
+list with a `.map` between `repeat`'s tags, each item its copy's `id` and the props it changes.
+Outside a `repeat`, `.map` writes one node per item:
 
 ```jsx
-<repeat id="dots" common={{start: 0, duration: 3, order: "a5"}} count={8} stagger={0.1}><shape common={{duration: 2, opacity: pulse(Doc.exp.time(), 2)}} geometry={{type: "circle", center: {x: 200 + Doc.exp.index() * 120, y: 540}, radius: 16}} paint={{style: "fill", source: {type: "solid", color: BRAND}}} /></repeat>
+<repeat id="dots" common={{start: 0, duration: 3}} count={8} stagger={0.1}><shape common={{duration: 2, opacity: pulse(Doc.exp.time(), 2)}} geometry={{type: "circle", center: {x: 200 + Doc.exp.index() * 120, y: 540}, radius: 16}} paint={{style: "fill", source: {type: "solid", color: BRAND}}} /></repeat>
 ```
 
 ```jsx
-{WORDS.map((word, index) => (<Label id={"word-" + index} common={{start: index * 2, duration: 3, order: "c" + String(index).padStart(3, "0")}} text={word} y={400} />))}
+<repeat id="chips" common={{start: 0, duration: 4}} stagger={0.3}>{[{id: "plan", text: "Plan", y: 300}, {id: "record", text: "Record", y: 500}].map((item) => (<Label {...item} />))}</repeat>
+```
+
+```jsx
+{WORDS.map((word, index) => (<Label id={"word-" + index} common={{start: index * 2, duration: 3}} text={word} y={400} />))}
 ```
 
 Constants and `.map` expand when saved; loops, `let` and imports are rejected. Add batches of

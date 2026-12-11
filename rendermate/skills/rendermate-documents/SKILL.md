@@ -27,10 +27,10 @@ Before writing or changing a `.rmate` file, read
    (https://rendermate.com/docs/projects). Use one when the user has one; don't rebuild it unless
    they ask.
 2. **Read before you write.** Find an existing video's path with `list_files`, then
-   call `get_file` (`latest` by default). It returns `content` a window of lines at a time,
-   each after its number and a tab, with `lines` (`from`, `to`, `total`): when `to` is less than
-   `total`, call it again with `offset` set to `to + 1`. Your edits replace text of those lines,
-   without their numbers.
+   call `get_file` with it as `path` (`latest` by default). It returns a window of numbered lines
+   (each after its number and a tab) with a header showing the version and line range: when more
+   lines follow, call it again with `offset` set to the next line. Your edits replace text of those
+   lines, without their numbers.
 3. **Make one coherent change** with `edit_file`:
    - `file` (path such as `launch/Q3 update.rmate` or ID `fil_…` / `doc_…`)
    - `message`: why you're making the change, in one line, such as `Shorten the intro to 4 seconds`
@@ -84,7 +84,6 @@ whole video, move its last keyframe's time.
 | `file.version_conflict` | Someone committed after your `base_version`. `newest_version` says which is newest. | Call `get_file` again, redo your change on what's there now and commit on the new version. Never resend the old edits unchanged, because they may undo the changes in the other commit. |
 | `jsx.edit.unmatched`, `file.edit_unmatched`, `file.edit_ambiguous` | An `old_text` isn't in the text, or is there more than once, after the edits before it. The message gives the lines it's on, or quotes the nearest match and says how it differs. | Change `old_text` to what the quoted lines have, or include the node's `id="…"` or more surrounding lines. If the file may have changed, read it again. |
 | `jsx.unreadable` | Rendermate can't read the JSX. The message shows every problem with its line and column, and `diagnostics` lists them, each with a `code`, `line`, `column`, `node_id` and `hint`. | Fix every one before sending again: write what each `hint` says at its line. For `edits`, the lines are those of the JSX after your edits, and `edit` says where in your `new_text`. |
-| `jsx.cut` | The JSX has a `Doc.cut` or `...Doc.more`, which a `.rmate` file's JSX never holds | Write the whole string or array in its place. |
 | `expression.too_large` | Your edit's expressions, such as `.map` calls and constants, expand into more than 8 MB of JSX | Write fewer expressions in one edit, or share a repeated part as a curve. |
 | `document.invalid` | Rendermate can't validate the `.rmate` composition. `diagnostics` lists each problem with its `code`, `message`, `hint` and location (`line` and `column` in the JSX, `node_id`, `asset_id` or a `pointer`). | Fix each named node or asset as its `hint` says. Change nothing else. The format reference lists the common codes. |
 | `file.media_not_file`, `file.media_not_found` | A source isn't a workspace file, or no file has that path | Import or upload the file (see `rendermate-files`), or fix the path. |
