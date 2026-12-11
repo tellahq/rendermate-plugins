@@ -24,9 +24,9 @@ polish, show or send over a video asks for a preview.
 In clients that show MCP Apps, these tools also show the user a card in the chat. Still give the
 user the URL.
 
-`create_preview`, `create_link` and `create_export` take `file` (path or ID) and either a `version`
+`create_preview`, `create_link` and `create_export` take `path` (the file's path or ID) and either a `version`
 (a number) or an `alias` (such as `latest`, the default), never both. The other link tools take the
-link's `link_id`.
+link's ID, `lnk_…`, as `id`.
 
 ## Fixed version or following an alias
 
@@ -48,14 +48,14 @@ plays. To play something else, move its alias or make a new link.
 
 ## Previews
 
-`create_preview` with `file` (and `version` or `alias`) returns a `url` on rendermate.com
+`create_preview` with `path` (and `version` or `alias`) returns a `url` on rendermate.com
 that plays the `.rmate` file live, and `expires_at`, 12 hours later. A preview of an alias updates as
 the alias moves, so the user can watch your edits as you commit them. A preview shows up in no
 list. For anything that must last, make a link.
 
 ## Links
 
-1. `create_link` with `file`, the target, and optionally `name` (such as "For Acme's
+1. `create_link` with `path`, the target, and optionally `name` (such as "For Acme's
    review"), `description`, `autoplay`, `controls`, `expires_at` (RFC 3339) and `password`.
    Without `expires_at`, the link doesn't expire. When someone pastes the link into Slack, X or
    iMessage, the unfurl shows the link's name and description, or the file's when the link
@@ -81,7 +81,7 @@ instead of storing it.
 
 ## Exports
 
-1. `create_export` with `file` and the target. Rendermate makes an MP4, or with
+1. `create_export` with `path` and the target. Rendermate makes an MP4, or with
    `format: "m4a"` the sound alone as an M4A. Rendermate always exports a version that has only
    sound as an M4A. The tool returns the export, `running`, or `succeeded` when an identical
    export already finished.

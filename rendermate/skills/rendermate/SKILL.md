@@ -90,6 +90,11 @@ export.
   `launch/Q3 update.rmate`) or by its immutable ID (`fil_…`, or `doc_…` for migrated `.rmate`
   files). Everything else has an ID with a type prefix, such as `lnk_…` or `ws_us_…`. Copy IDs
   exactly from tool results. Never build or guess one.
+- **Argument names.** A tool that works on a file takes it as `path` (its path or ID). A tool that
+  takes one other ID calls it `id`, such as `get_export`, `revoke_link` or `browser_scroll` with
+  the export's, link's or cloud recorder's ID. A tool that takes two IDs names both, such as
+  `stop_recording` with `cloud_recorder_id` and `recording_id`. Read a tool's schema rather than
+  reusing the names another tool took.
 - **Lists.** Tools that list return one page at a time. Most list newest first, `list_files`
   lists by path and `list_workspaces` lists oldest first. When a result has `next`, pass it as
   `after` to get the next page, or as `before` for `list_versions`. Stop paging once you have
@@ -105,8 +110,8 @@ export.
 ## Calls that finish in the background
 
 `import_file`, `create_export` and every model's tool, such as `create_generation__elevenlabs__scribe_v2`, return
-at once with an import, export or generation that's still running. Check it with `get_import`,
-`get_export` or `get_generation` until its status is final:
+at once with an import, export or generation that's still running. Check it by passing its `id` to
+`get_import`, `get_export` or `get_generation` until its status is final:
 
 - Imports and exports end `succeeded` or `failed`. Generations end `succeeded`, `failed` or
   `cancelled`.
@@ -128,8 +133,10 @@ coming soon and can't be started yet.
    with the same setup restores them instead of running the script.
 2. Drive a browser with the `browser_` tools, or from code at its `cdp_url` with Playwright
    (`connectOverCDP`), Puppeteer or any CDP client. Drive a desktop with the `desktop_` tools.
-3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`. Both
-   save their files in the cloud recorder's folder. While recording, scroll a page with
+   These tools, `take_screenshot` and `start_recording` take the cloud recorder's ID as `id`.
+3. See it with `take_screenshot`, and record it with `start_recording` and `stop_recording`, which
+   takes the IDs as `cloud_recorder_id` and `recording_id`. Both save their files in the cloud
+   recorder's folder. While recording, scroll a page with
    `browser_scroll`'s `smooth: true` (a short eased glide) or `duration` (one steady speed, such as
    `to: "bottom"` with `duration: 20` for a whole page), so the video doesn't show it jump. Both
    run on the browser's compositor; a script scrolling the page frame by frame from CDP stalls

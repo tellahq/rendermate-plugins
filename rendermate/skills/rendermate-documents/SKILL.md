@@ -32,7 +32,7 @@ Before writing or changing a `.rmate` file, read
    lines follow, call it again with `offset` set to the next line. Your edits replace text of those
    lines, without their numbers.
 3. **Make one coherent change** with `edit_file`:
-   - `file` (path such as `launch/Q3 update.rmate` or ID `fil_…` / `doc_…`)
+   - `path` (such as `launch/Q3 update.rmate`) or the file's ID (`fil_…` / `doc_…`), as `get_file` takes it
    - `message`: why you're making the change, in one line, such as `Shorten the intro to 4 seconds`
    - the change, one of:
      - `edits`: a list of `{"old_text", "new_text"}` replacements in the text you read, which
@@ -99,7 +99,7 @@ whole video, move its last keyframe's time.
   find the version to go back to.
 - **Roll back** by reading the old version (`get_file` with `version`) and committing its
   `content` whole on top of the newest version, with a message such as `Back to v4`.
-- **Aliases** name a version: `set_alias` with `file`, `alias` (such as `approved` or `client-review`)
+- **Aliases** name a version: `set_alias` with `path`, `alias` (such as `approved` or `client-review`)
   and `version`. `latest` is built in and always the newest. Links that follow an alias play whatever
   it points at, so when you move `approved`, every link that follows it plays the new version (see
   `rendermate-sharing`).

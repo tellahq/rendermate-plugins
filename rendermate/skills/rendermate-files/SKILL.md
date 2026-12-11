@@ -16,7 +16,7 @@ JSON, code and Markdown) are versioned automatically; binary files are stored co
 | Where the file is | Use |
 | --- | --- |
 | At a URL on the public internet | `import_file` |
-| In the user's Google Drive or Dropbox | `search_connected_files`, then `import_file` with `file` |
+| In the user's Google Drive or Dropbox | `search_connected_files`, then `import_file` with `connected_file` |
 | On this machine, and you can run commands | `upload_file` (one file) or `sync_files` (a folder) |
 | Inline text or `.rmate` JSX you want to write | `upload_file` with `content` |
 | On this machine, with the `rendermate` CLI installed | `rendermate sync ./folder` or `rendermate files put` |
@@ -82,7 +82,7 @@ unless you pass `overwrite: true`. Ask the user before you overwrite.
 1. Call `search_connected_files` with `connection` (`google_drive` or `dropbox`) and words from the
    file's name as `query`. Each file has an `id`, a `name` and, for Dropbox, a `path`. When
    several files match, ask the user which one they mean.
-2. Call `import_file` with `path` and `file`: `{"connection": "dropbox", "id": "<the file's id>"}`.
+2. Call `import_file` with `path` and `connected_file`: `{"connection": "dropbox", "id": "<the file's id>"}`.
    Then follow it with `get_import` as for a URL.
 
 The user connects Google Drive and Dropbox on the Rendermate dashboard's **integrations** page.
