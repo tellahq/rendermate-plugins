@@ -122,8 +122,8 @@ export.
 at once with an import, export or generation that's still running. Check it by passing its `id` to
 `get_import`, `get_export` or `get_generation` until its status is final:
 
-- Imports and exports end `succeeded` or `failed`. Generations end `succeeded`, `failed` or
-  `cancelled`.
+- Imports end `succeeded` or `failed`. Exports, transcodes and generations end `succeeded`,
+  `failed` or `cancelled`. An export with `save_as` is `succeeded` only once its file is stored.
 - On each check, Rendermate waits up to 45 seconds for it to finish before answering, so call
   again right away, without pausing or sleeping. If it's still running after a few minutes, tell the user
   what's running and its ID, and offer to check again later.

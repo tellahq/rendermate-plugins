@@ -1,6 +1,6 @@
 ---
 name: rendermate-sharing
-description: Covers previewing, sharing, embedding and exporting Rendermate videos, with create_preview, create_link, list_links, get_link, update_link, get_link_playback, revoke_link, set_alias, update_file, create_export, get_export, cancel_export, create_transcode, get_transcode and cancel_transcode. Use when you make or edit a video the user should watch, or when the user wants a link to send, an embed for a website, a review copy for a client, an MP4 or M4A file, an HLS stream for their own player, or to update, expire or take down something already shared.
+description: Covers previewing, sharing, embedding and exporting Rendermate videos, with create_preview, create_link, list_links, get_link, update_link, get_link_playback, revoke_link, set_alias, update_file, create_export, get_export, list_exports, cancel_export, create_transcode, get_transcode and cancel_transcode. Use when you make or edit a video the user should watch, or when the user wants a link to send, an embed for a website, a review copy for a client, an MP4 or M4A file, an HLS stream for their own player, or to update, expire or take down something already shared.
 ---
 
 # Sharing and exporting Rendermate videos
@@ -103,11 +103,13 @@ instead of storing it.
    sound as an M4A. The tool returns the export, `running`, or `succeeded` when an identical
    export already finished.
 2. `get_export` with its `id` until `status` is `succeeded`, then give the user `download_url` and
-   `file_name`. On `failed`, its `error` says why. On each call, Rendermate waits up to 45 seconds
+   `file_name`. With `save_as`, it's `succeeded` once the file is stored too. On `failed`,
+   its `error` says why. On each call, Rendermate waits up to 45 seconds
    for the export to finish, so call again right away without pausing. A long video takes a while
    to render. If it's still running after a few minutes, tell the user, give the export's `id` and offer to
    check later.
 3. The download URL expires in about a day. For a fresh one later, call `get_export` again.
+   Lost the export's `id`? `list_exports` lists the workspace's exports, newest first.
 
 If you export the same version again, the organization doesn't pay to render it again.
 `cancel_export` stops an export that's still rendering. The organization still pays for the
