@@ -1,6 +1,6 @@
 ---
 name: rendermate-documents
-description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to create a video, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
+description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to create a video, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
 ---
 
 # Editing `.rmate` videos and versioned text files
@@ -12,8 +12,11 @@ way. Each change is a **commit**, which makes a new numbered version (`1, 2, 3, 
 Every version stays until someone deletes the file. You can read, preview, share or fork any of them.
 
 Before writing or changing a `.rmate` file, read
-[the document format reference](references/document-format.md);
-[the document format](https://rendermate.com/docs/documents) has the rest.
+[the document format reference](references/document-format.md), and call `get_rmate_reference`
+whenever you need the exact TypeScript `.d.ts` props for a node tag, visual effect, audio effect,
+shader or nested type (`name: "types"` or `https://api.rendermate.com/rmate.d.ts` returns the full
+`rmate.d.ts` for local `tsc --noEmit`). [The document format](https://rendermate.com/docs/documents)
+has the rest.
 
 ## The edit loop
 

@@ -15,12 +15,13 @@ name). Full guides live at
 | One node tag's props and inlined helper types | `get_rmate_reference` with `name: "media"`, `"text"`, `"shape"`, `"svg"`, `"audio"`, `"sequence"`, `"repeat"`, `"camera"`, … |
 | All 9 audio effects (loudness, limiting, ducking, EQ, reverb) | `get_rmate_reference` with `name: "audio_effects"` (or `"limiter"`, `"compressor"`, …) |
 | All 50 visual effects (blur, glow, masks, color, keying, warps, 3D) | `get_rmate_reference` with `name: "effects"` (or `"blur"`, `"effect/paint"`, …) |
-| Nested types, `Doc.*` helpers, and `Doc.exp.*` expressions | `get_rmate_reference` with `name: "common"`, `"Transform"`, `"Paint"`, `"MediaAudio"`, `"Layer3d"`, `"notation"`, `"expressions"` |
-| Complete `rmate.d.ts` for local `tsc --noEmit` | `get_rmate_reference` with `name: "types"` (or `GET https://api.rendermate.com/rmate.d.ts`) |
+| Nested types, `Doc.*` helpers, `Doc.exp.*` expressions, and shaders | `get_rmate_reference` with `name: "common"`, `"Transform"`, `"Paint"`, `"MediaAudio"`, `"Layer3d"`, `"notation"`, `"expressions"`, `"shaders"` |
+| Complete `rmate.d.ts` for local `tsc --noEmit` | `get_rmate_reference` with `name: "types"` (or public `GET https://api.rendermate.com/rmate.d.ts`) |
 
-To catch wrong attributes, CSS color names, bare angles (`45` instead of `Doc.deg(45)`), bad
-easings or unknown effects before uploading, save `rmate.d.ts` alongside a `.tsx` copy of your
-document and run `tsc --noEmit --jsx preserve --strict --noImplicitAny false --target ESNext --module ESNext --moduleResolution bundler rmate.d.ts doc.tsx`.
+To catch wrong attributes, CSS color names, bare angles (`45` instead of `Doc.deg(45)`), animated
+values in static fields (`common.start`, `canvas.width`), bad easings or unknown effects before
+uploading, save `rmate.d.ts` alongside a `.tsx` copy of your document and run
+`tsc --noEmit --jsx preserve --strict --noImplicitAny false --target ESNext --module ESNext --moduleResolution bundler rmate.d.ts doc.tsx`.
 
 ## Structure and core rules
 
@@ -31,7 +32,7 @@ import inter from "host://font/inter" with {family: "Inter", weight: "700", styl
 
 export default (
   <timeline
-    schemaVersion={27}
+    schemaVersion={29}
     canvas={{width: 3840, height: 2160, frameRate: 30, duration: 10, colorSpace: "srgb", alphaMode: "premultiplied"}}
   >
     <fill id="background" paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
@@ -40,7 +41,7 @@ export default (
 ```
 
 - **Keep `schemaVersion`** at the value in the document you read. A new document writes
-  `schemaVersion={27}` and sets every `canvas` field, even when it only has sound, where width and
+  `schemaVersion={29}` and sets every `canvas` field, even when it only has sound, where width and
   height draw nothing.
 - **Size:** `canvas.width` and `canvas.height` are the video's size. An export renders at that size,
   and a link streams every quality up to it, at most 4K. 4K is the default: 3840×2160, 2160×3840 for
