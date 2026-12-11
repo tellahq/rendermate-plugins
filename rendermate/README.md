@@ -21,8 +21,8 @@ offers only its transcription and measurement models, each with its own tool, su
 ChatGPT and Codex, it connects to `https://api.rendermate.com/mcp/openai`, with a tool for each
 model.
 
-The first time the model uses it, you sign in with your Rendermate account and pick the workspace
-the model works in. The model can do only what you can do with your role in that workspace. In
+The first time the model uses it, you sign in with your Rendermate account and connect it to
+your workspace. The model can do only what you can do with your role in that workspace. In
 Claude Code, you can also connect with an API key, as [Connect Claude Code](https://rendermate.com/docs/mcp/claude-code)
 shows.
 
