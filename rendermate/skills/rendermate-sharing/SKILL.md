@@ -28,6 +28,10 @@ user the URL.
 (a number) or an `alias` (such as `latest`, the default), never both. The other link tools take the
 link's ID, `lnk_…`, as `id`.
 
+They take only `.rmate` files. To share or preview a video file, such as a cloud recording's MP4,
+save a `.rmate` file that imports it and plays it in one `<media>` node filling a canvas at the
+video's size, with its `audio`, then pass that file.
+
 ## Fixed version or following an alias
 
 For every preview and link, decide whether it plays a fixed version or follows an alias:
@@ -80,8 +84,9 @@ after that use the new file, so only do that when the user asks.
    either.
 2. Give the user `url`, the link's page, to send, or `embed_url` to put in an iframe on their site:
    `<iframe src="<embed_url>" allow="autoplay; fullscreen" allowfullscreen></iframe>`.
-3. `list_links` returns a document's links, what each plays and whether it was revoked. `get_link`
-   returns one.
+3. `list_links` returns a file's links, newest first, with what each plays (`version` or `alias`),
+   its `url` and `embed_url`, and `revoked_at` on revoked ones. `get_link` returns one. Neither says
+   which version an alias plays now: `get_link_playback`'s `version` does.
 4. `update_link` changes `name`, `description`, `autoplay`, `controls`, `expires_at` or
    `password`. Pass `null` to remove any of them except `autoplay` and `controls`. It can't change
    what the link plays.
