@@ -162,7 +162,7 @@ coming soon and can't be started yet.
 The user's organization pays credits for renders (frames, filmstrips, link playback and exports),
 generations, cloud recorders, storage, and each file that uploads and imports write or that playback and
 downloads serve. Data transfer by the GB is free. Edits are free, and previews cost no render; the files they
-play bill as downloads. If you render the same frame, version or segment again, the organization
+play bill as downloads, and the smaller copies of large videos they play bill as renders the first time. If you render the same frame, version or segment again, the organization
 doesn't pay twice, so reuse what you have rather than re-create it.
 
 - Ask before a transcription the user didn't explicitly request, and before canceling one. If the

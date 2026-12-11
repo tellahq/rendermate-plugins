@@ -53,6 +53,11 @@ that plays the `.rmate` file live, and `expires_at`, 12 hours later. A preview o
 the alias moves, so the user can watch your edits as you commit them. A preview shows up in no
 list. For anything that must last, make a link.
 
+A preview plays videos larger than 720p as smaller copies sized to how large they're shown, which
+Rendermate makes itself, so 4K recordings play smoothly. Exports, frames and filmstrips use the
+originals at full quality. Don't make smaller copies of videos for a preview yourself, and don't
+swap a lower-resolution copy into the `.rmate` file: it would lower the export's quality too.
+
 ## Links
 
 1. `create_link` with `path`, the target, and optionally `name` (such as "For Acme's
