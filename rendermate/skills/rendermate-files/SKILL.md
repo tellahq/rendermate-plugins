@@ -149,16 +149,21 @@ Hand the token to the page's code, never to an end user in chat.
 ## Find, read and organize
 
 - `search_files` finds files by words in their paths, such as `intro final`, best match first,
-  across every folder or under `prefix`. Every word must appear in the path. Narrow it with
+  across every folder or under `prefix`. Every word must appear in the path. A file named exactly
+  the words, with or without its extension, comes first (`camera` finds `camera.mp4`), then names
+  that start with them, then other names and folders that have them. Narrow it with
   `kind` (`document`, `video`, `audio`, `image`, `text` or `other`) or `updated_after`; with only
   those, the newest come first. It returns at most `limit` files (default 25, up to 100) and no
-  folders. A file written in the last few seconds may not show yet: list its folder instead.
+  folders; `more: true` means more match, so add words, a `prefix` or a `kind` to see them. A file
+  written in the last few seconds may not show yet: list its folder instead.
 - `list_files` lists one folder like a directory: `files` and `folders`. Pass `prefix`
   (such as `launch/`) to look inside a folder, `delimiter: ""` to list everything under it at once,
   and `after` with the previous page's `next` for more.
 - `get_file` gives a file's ID, size, content type, SHA-256, `etag`, `width` and `height` (images
   and videos), `duration` (video and sound), `version` and `content` (text files), what made it
-  (`source`, such as a generation or an import), and a `download_url` that expires soon.
+  (`source`, such as a generation or an import), and a `download_url` that expires soon. Of a
+  JSON file, `json_path` (a path in jq's syntax, such as `.summary`) returns just that part as
+  plain JSON. It isn't a search: to find files, use `search_files`.
 - `update_file` sets a file's `description` (shown on link unfurls for `.rmate` files) or moves it
   to `new_path`.
 - `move_file` renames a file, or moves a folder when both `from` and `to` end in `/`. It moves

@@ -62,9 +62,9 @@ place things from data instead of guessing. Pick the model's tool for what you n
 `paddlepaddle/pp-ocrv4` for on-screen text or `google/siglip-base` with a `prompt` to find a
 moment, whose tools are `create_generation__rendermate__audio_levels` and so on.
 The file's `$schema` URL describes its fields, as does `get_model` where your tools have it. When
-it succeeds, read the file with `get_file`, passing `query`, a path in jq's syntax such as
-`.summary`, `.silences` or `.silences[0].start`, for just that part; read without it, the file
-comes a window of lines at a time, with the line each field starts on. Every time in it is seconds of the source. Each call is billed for the work, so
+it succeeds, read the file with `get_file`, passing `json_path`, a path in jq's syntax such as
+`.summary`, `.silences` or `.silences[0].start`, for just that part as plain JSON; read without
+it, the file comes a window of lines at a time, with the line each field starts on. Every time in it is seconds of the source. Each call is billed for the work, so
 measure only the range you need with `start` and `end`, and keep the file to read again instead of
 measuring again. `rendermate/lip-sync` takes no `start` or `end`: it reads the whole video, and
 needs one large face on screen for 8 seconds or more at a stretch, as in a talking head. Without

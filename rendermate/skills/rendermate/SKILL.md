@@ -42,7 +42,8 @@ Everything lives in one **workspace**:
 | Get files from the user's device in a chat app | `request_files` | `rendermate-files` |
 | Have the user record their screen or camera | `request_recording` | `rendermate-files` |
 | Have the user pick files | `choose_files` | `rendermate-files` |
-| Find or inspect files | `list_files`, `get_file` | `rendermate-files` |
+| Find a file by name anywhere in the workspace | `search_files` | `rendermate-files` |
+| Browse a folder or inspect a file | `list_files`, `get_file` | `rendermate-files` |
 | Make or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file` | `rendermate-documents` |
 | See what a video file looks like, or keep a still of it | `get_file_frames` (`save_as` keeps it as a file) | `rendermate-documents` |
 | See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
@@ -62,9 +63,9 @@ guessing. Each analysis model has its own tool, named `create_generation__` and 
 with `/` written `__` and `.` and `-` written `_`: `rendermate/audio-levels` for loudness and silences
 (`create_generation__rendermate__audio_levels`), `rendermate/beats` for beats,
 `transnet/transnet-v2` for shots or `opencv/yunet` for faces. Pass the file path as `source`. Each
-saves one JSON data file. Wait with `get_generation`, then read the file with `get_file` (text
-files return `content` inline, or use `download_url`). Every time in it is seconds of the source,
-and its `$schema` URL describes every field. Each call is billed for the work, so pass `start` and
+saves one JSON data file. Wait with `get_generation`, then read the file with `get_file`, passing
+`json_path` (such as `.summary` or `.silences`) to get just that part as plain JSON. Every time in
+it is seconds of the source, and its `$schema` URL describes every field. Each call is billed for the work, so pass `start` and
 `end` for the part you need, and keep the file to read again. `rendermate/lip-sync` takes neither:
 it reads the whole video and needs one large face on screen for 8 seconds or more at a stretch.
 
