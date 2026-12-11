@@ -182,7 +182,8 @@ name what may stop working.
 - `revoke_link`: the page, embed and HLS stream stop working for everyone, for good.
 - `delete_alias`: links that follow the alias stop playing.
 - `sync_files` with `delete_missing: true`: deletes files under the prefix that aren't listed.
-- Any upload, import or generation with `overwrite`: the file that was at the path is replaced.
+- Any upload, import, generation, export, transcode or saved frame with `overwrite`: the file
+  that was at the path is replaced.
 
 You can undo a `move_file` by moving the file back. `.rmate` files keep the old path after a rename.
 Their committed versions keep playing, but the next edit fails with `file.media_not_found`
