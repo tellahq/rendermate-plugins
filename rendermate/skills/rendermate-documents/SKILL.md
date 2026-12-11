@@ -57,7 +57,7 @@ change the description or path with `update_file` (without making a new version)
 
 ```json
 {
-  "file": "launch/Q3 update.rmate",
+  "path": "launch/Q3 update.rmate",
   "message": "Retitle to Launch night and show it for 4 seconds",
   "edits": [
     {"old_text": "id=\"title\"\n      common={{start: 0, duration: 3,",

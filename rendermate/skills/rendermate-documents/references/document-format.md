@@ -1,20 +1,26 @@
 # The Rendermate document format, for editing
 
 `get_file` returns a `.rmate` composition as JSX, and `upload_file` and `edit_file` take it. For
-the exact JSX attributes, defaults and fields of any of the 23 node tags, 50 visual effects, 9 audio
-effects or nested types, call `get_rmate_reference` (omit `name` for the full index, or pass a tag,
-effect, category or type name). Full guides live at
+the exact TypeScript `.d.ts` declarations of any of the 23 node tags, 50 visual effects, 9 audio
+effects, `Doc.*` / `Doc.exp.*` helpers or nested types (with direct helper types inlined), call
+`get_rmate_reference` (omit `name` for the full index, or pass a tag, effect, category or type
+name). Full guides live at
 [rendermate.com/docs/documents](https://rendermate.com/docs/documents).
 
-## Looking up primitives
+## Looking up primitives & TypeScript typechecking
 
 | Need | Call |
 | --- | --- |
 | Full index of every node, effect and common type | `get_rmate_reference` (no `name`) |
-| One node tag's attributes and children | `get_rmate_reference` with `name: "media"`, `"text"`, `"shape"`, `"audio"`, `"sequence"`, `"repeat"`, `"camera"`, … |
+| One node tag's props and inlined helper types | `get_rmate_reference` with `name: "media"`, `"text"`, `"shape"`, `"svg"`, `"audio"`, `"sequence"`, `"repeat"`, `"camera"`, … |
 | All 9 audio effects (loudness, limiting, ducking, EQ, reverb) | `get_rmate_reference` with `name: "audio_effects"` (or `"limiter"`, `"compressor"`, …) |
 | All 50 visual effects (blur, glow, masks, color, keying, warps, 3D) | `get_rmate_reference` with `name: "effects"` (or `"blur"`, `"effect/paint"`, …) |
-| Nested types and notation | `get_rmate_reference` with `name: "common"`, `"Transform"`, `"Paint"`, `"MediaAudio"`, `"Layer3d"`, `"notation"` |
+| Nested types, `Doc.*` helpers, and `Doc.exp.*` expressions | `get_rmate_reference` with `name: "common"`, `"Transform"`, `"Paint"`, `"MediaAudio"`, `"Layer3d"`, `"notation"`, `"expressions"` |
+| Complete `rmate.d.ts` for local `tsc --noEmit` | `get_rmate_reference` with `name: "types"` (or `GET https://api.rendermate.com/rmate.d.ts`) |
+
+To catch wrong attributes, CSS color names, bare angles (`45` instead of `Doc.deg(45)`), bad
+easings or unknown effects before uploading, save `rmate.d.ts` alongside a `.tsx` copy of your
+document and run `tsc --noEmit --jsx preserve --strict --noImplicitAny false --target ESNext --module ESNext --moduleResolution bundler rmate.d.ts doc.tsx`.
 
 ## Structure and core rules
 
