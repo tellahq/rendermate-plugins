@@ -1,6 +1,6 @@
 ---
 name: rendermate-sharing
-description: Covers previewing, sharing, embedding and exporting Rendermate videos, with create_preview, create_link, list_links, get_link, update_link, get_link_playback, revoke_link, set_alias, update_file, create_export, get_export and cancel_export. Use when you make or edit a video the user should watch, or when the user wants a link to send, an embed for a website, a review copy for a client, an MP4 or M4A file, an HLS stream for their own player, or to update, expire or take down something already shared.
+description: Covers previewing, sharing, embedding and exporting Rendermate videos, with create_preview, create_link, list_links, get_link, update_link, get_link_playback, revoke_link, set_alias, update_file, create_export, get_export, cancel_export, create_transcode, get_transcode and cancel_transcode. Use when you make or edit a video the user should watch, or when the user wants a link to send, an embed for a website, a review copy for a client, an MP4 or M4A file, an HLS stream for their own player, or to update, expire or take down something already shared.
 ---
 
 # Sharing and exporting Rendermate videos
@@ -57,6 +57,16 @@ A preview plays videos larger than 720p as smaller copies sized to how large the
 Rendermate makes itself, so 4K recordings play smoothly. Exports, frames and filmstrips use the
 originals at full quality. Don't make smaller copies of videos for a preview yourself, and don't
 swap a lower-resolution copy into the `.rmate` file: it would lower the export's quality too.
+
+## Transcodes
+
+When the user wants a smaller, trimmed or re-encoded copy of a video file itself, such as a 720p
+copy of a 4K recording, or a file that seeks slowly or doesn't play in browsers, call
+`create_transcode` with its `path` and any of `resolution`, `fps`, `start`, `end` and `audio`, then
+`get_transcode` until its `status`, and its `file`'s, are `succeeded`. It saves an H.264 MP4 next to the
+video, such as `recordings/camera (720p).mp4`, or at `save_as`, and costs what an export of the
+same length costs. Saving over the video itself needs `files:delete`, and `.rmate` versions saved
+after that use the new file, so only do that when the user asks.
 
 ## Links
 
