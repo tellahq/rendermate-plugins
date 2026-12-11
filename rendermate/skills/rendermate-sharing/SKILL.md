@@ -65,7 +65,9 @@ copy of a 4K recording, or a file that seeks slowly or doesn't play in browsers,
 `create_transcode` with its `path` and any of `resolution`, `fps`, `start`, `end` and `audio`, then
 `get_transcode` until its `status`, and its `file`'s, are `succeeded`. It saves an H.264 MP4 next to the
 video, such as `recordings/camera (720p).mp4`, or at `save_as`, and costs what an export of the
-same length costs. Saving over the video itself needs `files:delete`, and `.rmate` versions saved
+same length costs. A video's file info lists its `warnings` (`video.keyframes_far_apart`,
+`video.not_playable_in_browsers`, `video.high_bitrate`, `video.very_large`); when it has one, tell
+the user and offer a transcode, but don't start one unasked. Saving over the video itself needs `files:delete`, and `.rmate` versions saved
 after that use the new file, so only do that when the user asks.
 
 ## Links
