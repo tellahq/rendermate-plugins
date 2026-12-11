@@ -9,11 +9,10 @@
           "auth": {
             "type": "oauth",
             "client": {
-              "mode": "dcr"
+              "mode": "cimd"
             },
             "authorizationUrl": "https://api.rendermate.com/oauth/authorize",
-            "tokenUrl": "https://api.rendermate.com/oauth/token",
-            "registrationUrl": "https://api.rendermate.com/oauth/register"
+            "tokenUrl": "https://api.rendermate.com/oauth/token"
           }
         }
       }
