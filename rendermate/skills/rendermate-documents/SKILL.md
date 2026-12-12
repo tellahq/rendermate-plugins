@@ -1,6 +1,6 @@
 ---
 name: rendermate-documents
-description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
+description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_file, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
 ---
 
 # Editing `.rmate` videos and versioned text files
@@ -50,8 +50,10 @@ has the rest.
        the node's `id="…"` or the lines around it.
      - `content`: the whole edited text, for large rewrites, with `base_version`, the version you
        read. Keep the `id` of every node you keep.
-4. **Look at the result.** Call `get_frame` at a moment the change affects (in seconds) and look
-   at the image. To check motion, such as an entrance or a transition, call `get_filmstrip`,
+4. **Check, then look at the result.** Call `inspect_file` on the new version: it finds cut-off
+   or overlapping text, blank frames, missing fonts, 3D objects out of frame and sound problems
+   without rendering, and is free. Fix what it finds, then call `get_frame` at a moment the change
+   affects (in seconds) and look at the image. To check motion, such as an entrance or a transition, call `get_filmstrip`,
    which shows many moments in one image. Check one or two frames, not every second.
 5. **Repeat** from step 2 for the next change.
 
@@ -118,6 +120,21 @@ whole video, move its last keyframe's time.
 
 ## Checking your work
 
+- Call `inspect_file` after each edit, before rendering anything. It's free and renders nothing.
+  Each finding has a `kind` (such as text.clipped, text.overlap, frame.empty, font.fallback,
+  scene3d.off_frame, audio.past_end or audio.overlap; limit.echo and the like for limits), the
+  node's `path`, when it holds and is worst (`worst_at`), and `source`: the file, version and
+  `lines` of the JSX `get_file` shows, an imported `.rmate` file's when the node is written there.
+  Fix the lines it points to. `next` is the `get_frame` call that shows it with `outline: true`,
+  which draws each node's box and path over the frame, the finding's in red.
+- By default `inspect_file` checks every 0.25 seconds and each node's first and last frame. Pass
+  `time` for one moment, which also lists every node drawn then, back to front, with its box, or
+  `start`, `end` and `interval` for a stretch, and `node` for one node and those under it. Add
+  `audio.loudness` to `checks` to measure the mixed sound. Pass `content` to check JSX you haven't
+  saved. If it returns `status` `pending`, call it again right away with the same arguments.
+- `upload_file` and `edit_file` list `warnings` for an `.rmate` file: what the renderer draws
+  with less of than the file asks for, such as a capped blur or echo. Change the file if the
+  difference matters to the user.
 - Pick the frame tool by what you're looking at: `get_file_frames` for an uploaded video file
   (such as a clip before you edit it), `get_frame` for one moment of an `.rmate` file,
   `get_filmstrip` for many moments or motion of an `.rmate` file, and a preview (see
