@@ -30,11 +30,12 @@ has the rest.
    workspace first (see the `rendermate-files` skill). A `.rmate` file imports it by its path,
    `import intro from "launch/intro.mp4";`, and imports built-in fonts from `"host://font/<slug>"`.
    A `.rmate` file can import another `.rmate` file as a component with arguments: see the format
-   reference's Templates. A Remotion or HyperFrames project the user already has plays as it is:
-   upload its files unchanged and import its main file as media, with arguments in the query,
-   `import explainer from "explainer/src/index.ts?title=Q3#Explainer" with {type: "media"};`
-   (https://rendermate.com/docs/projects). Use one when the user has one; don't rebuild it unless
-   they ask.
+   reference's Templates. A Blender, Remotion or HyperFrames project the user already has renders
+   directly: upload its files to a folder and preview, link or export its main file (see the
+   `rendermate-sharing` skill and https://rendermate.com/docs/projects). To use one inside a
+   `.rmate` file with transparency and sound, export it to a workspace `.webm` file first (outside
+   the project folder, such as `renders/….webm`), then import that video in `.rmate`. Use it when
+   the user has one; don't rebuild it unless they ask.
 2. **Read before you write.** Find an existing video's path with `list_files`, then
    call `get_file` with it as `path` (`latest` by default). It returns a window of numbered lines
    (each after its number and a tab) with a header showing the version and line range: when more
@@ -99,9 +100,10 @@ whole video, move its last keyframe's time.
 | `expression.too_large` | Your edit's expressions, such as `.map` calls and constants, expand into more than 8 MB of JSX | Write fewer expressions in one edit, or share a repeated part as a curve. |
 | `document.invalid` | Rendermate can't validate the `.rmate` composition. `diagnostics` lists each problem with its `code`, `message`, `hint` and location (`line` and `column` in the JSX, `node_id`, `asset_id` or a `pointer`). | Fix each named node or asset as its `hint` says. Change nothing else. The format reference lists the common codes. |
 | `file.media_not_file`, `file.media_not_found` | A source isn't a workspace file, or no file has that path | Import or upload the file (see `rendermate-files`), or fix the path. |
-| `file.composition_rendering` | A Remotion or HyperFrames project the file imports is still rendering | Save the same content again in a minute. |
-| `file.composition_failed` | A Remotion or HyperFrames project didn't build or render; the message says why | Fix the project's files, then save again. |
-| `file.remotion_license_required` | Nobody in the organization has confirmed Remotion's licence yet | Ask an organization admin to confirm it under **Remotion licence** in the dashboard's organization settings, then save again. |
+| `file.project_import` | The `.rmate` file imported a Blender, HyperFrames or Remotion project directly | Render it to a workspace `.webm` file first (see `rendermate-sharing`, `format: "webm"`, `save_as: "renders/….webm"`), then import that `.webm` file in `.rmate`. |
+| `file.composition_rendering` | A project render is still running | Retry in a minute. |
+| `file.composition_failed` | A Blender, Remotion or HyperFrames project didn't build or render; the message says why | Fix the project's files, then retry. |
+| `file.remotion_license_required` | Nobody in the organization has confirmed Remotion's licence yet | Ask an organization admin to confirm it under **Remotion licence** in the dashboard's organization settings, then retry. |
 | `file.contended` | Too many edits reached the file at once, and Rendermate saved none of yours | Send the same request again. |
 
 ## Versions, aliases and forks

@@ -5,15 +5,22 @@ description: Covers previewing, sharing, embedding and exporting Rendermate vide
 
 # Sharing and exporting Rendermate videos
 
-A `.rmate` file plays only in a preview or through a link. An export is a file to download. Pick by
-what the user needs:
+Any renderable file in a workspace — `.rmate` compositions, Blender (`.blend`), HyperFrames
+(`.html`), Remotion entry points, and video/audio files — can be previewed, shared as a streaming
+link, or exported. Pick by what the user needs:
 
 | The user wants | Use | What they get |
 | --- | --- | --- |
-| To watch a version now, while you keep editing | `create_preview` | A preview page that works for 12 hours |
-| A link to send someone, or an embed | `create_link` | A page, an embed and an HLS stream, until the link is revoked or expires |
+| To watch a file now, while you keep editing | `create_preview` | A preview page (dedicated viewer for each engine) that works for 12 hours |
+| A link to send someone, or an embed | `create_link` | A page, an embed and a 6-second-segment HLS stream, until revoked or expired |
 | To play it in their own player | `create_link`, then `get_link_playback` | A signed HLS playlist URL that expires |
-| A file to download, upload elsewhere or keep | `create_export`, then `get_export` | An MP4 or M4A download URL that expires in about a day |
+| A file to download, save in the workspace, or import into `.rmate` | `create_export`, then `get_export` | An MP4, M4A, or (for projects) WebM with alpha + sound (`save_as` stores it in the workspace) |
+
+For Blender, HyperFrames, and Remotion projects, pass `scene`/`frames` (Blender), `arguments`
+(HyperFrames/Remotion), or `composition` (Remotion). Unchanged project files reuse the engine's
+content-addressed cache at zero render credit cost. To use a project inside a `.rmate` file, export
+it with `format: "webm"` and `save_as` outside the project folder (e.g. `renders/hero.webm`), then
+import that `.webm` in `.rmate`.
 
 While you make or edit a video, the preview is the default: `upload_file` and
 `edit_file` return a preview link of the version they saved, and you give the user the newest
