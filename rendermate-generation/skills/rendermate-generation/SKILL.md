@@ -1,6 +1,6 @@
 ---
 name: rendermate-generation
-description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with each model's own tool (create_generation__<author>__<model>, such as create_generation__bytedance__seedance_2_5), get_generation, list_generations, cancel_generation, get_file_frames and get_file, and list_models and get_model where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, fix eye contact, or measure a recording or video to edit from data, such as its loudness, silences and pauses, speech, beats, shots, black frames, faces, on-screen text, lip sync, or a moment that matches a description.
+description: Covers generating and transforming video, images and audio with AI models in a Rendermate workspace, with each model's own tool (create_generation__<author>__<model>, such as create_generation__bytedance__seedance_2_5), get_generation, list_generations, cancel_generation, get_file_frames and get_file, and list_models and get_model where those are offered. Use when the user wants to generate, animate or extend a shot, make b-roll, make an image, sticker, logo or layered SVG, turn an image into a video, draft a shot cheaply, make a voice-over, sound effect or music, clean up or dub a recording, cut people or objects out of an image or video, fix eye contact, or measure a recording or video to edit from data, such as its loudness, silences and pauses, speech, beats, shots, black frames, faces, on-screen text, lip sync, or a moment that matches a description. Not for making a whole video, such as a launch video, promo or ad, which is a `.rmate` file (the rendermate-documents skill) that can use what a model makes.
 ---
 
 # Generating with Rendermate
@@ -10,6 +10,11 @@ Each model has its own tool, named `create_generation__` and the model's ID, wit
 You pass a tool the files it works on by their paths, and Rendermate saves what the model makes
 as new files in the workspace. Your tool list shows which models your connection offers; the
 first one listed for a need below is the one to use unless the user asks for another.
+
+A model makes one piece of a video: a shot, an image, a voice-over, music. To make a video, such
+as a launch video, promo or ad, write a `.rmate` file (see the `rendermate-documents` skill) and
+put the pieces in it. Use a video model only when the user asks for generated footage or for a
+model; otherwise make the video first and offer generated shots for it.
 
 | The user wants | Tools | Inputs |
 | --- | --- | --- |

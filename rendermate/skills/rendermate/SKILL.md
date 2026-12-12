@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_credits, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and credits work. Use when the user mentions Rendermate, asks to make, host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -44,7 +44,9 @@ Everything lives in one **workspace**:
 | Have the user pick files | `choose_files` | `rendermate-files` |
 | Find a file by name anywhere in the workspace | `search_files` | `rendermate-files` |
 | Browse a folder or inspect a file | `list_files`, `get_file` | `rendermate-files` |
+| Make a video, such as a launch video, promo, ad or explainer, even with no media yet | An `.rmate` file: `upload_file`, then `edit_file` | `rendermate-documents` |
 | Make or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file` | `rendermate-documents` |
+| Generate a shot, b-roll, an image, a voice-over or music for a video (only when the user asks for it generated) | The model's tool, then put what it makes in an `.rmate` file | `rendermate-generation` |
 | See what a video file looks like, or keep a still of it | `get_file_frames` (`save_as` keeps it as a file) | `rendermate-documents` |
 | See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
 | Try a variant without touching the original | `fork_file` | `rendermate-documents` |
@@ -84,14 +86,16 @@ export the composition to listen to the mix: the user hears it in the preview.
 
 When you make or edit a `.rmate` video, `upload_file` and `edit_file` return a preview link that
 plays the version they saved. Give the user the newest one without being asked, after the first
-version and after each edit they should see. It costs no render and plays at once with motion and sound, so
+version and after each edit they should see, as the main result of your reply. It costs no render and plays at once with motion and sound, so
 the user watches exactly that edit and tells you what to change. For another version or an alias,
 call `create_preview`. Frames can't show pacing, timing or sound, so let the user judge those in the preview.
 
 Call `create_export` only when the user asks for a file: to download the video, upload it
 somewhere or send it as a file. Call `create_link` only when they want a lasting link to share or
-embed. A request to make, finish, polish, show or send over a video asks for a preview, not an
-export.
+embed. A request to make, animate, improve, finish, polish, show or send over a video asks for a
+preview, not an export. An export request covers only the version it was for: don't export later
+edits unless the user asks again. Don't offer an export or ask whether the user wants one: they ask
+when they want a file.
 
 ## Conventions every tool shares
 

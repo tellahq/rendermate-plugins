@@ -1,6 +1,6 @@
 ---
 name: rendermate-documents
-description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to create a video, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
+description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
 ---
 
 # Editing `.rmate` videos and versioned text files
@@ -10,6 +10,12 @@ children are the nodes (clips, images, text, shapes, sound), each an element who
 Every other UTF-8 text file in a workspace (JSON, TypeScript, Markdown, etc.) is versioned the same
 way. Each change is a **commit**, which makes a new numbered version (`1, 2, 3, …`) with a message.
 Every version stays until someone deletes the file. You can read, preview, share or fork any of them.
+
+To make a video, write a `.rmate` file, even when the workspace has no media: text, shapes,
+gradients, fonts and animation make a whole video on their own, and the user's clips, images and
+music go in as they arrive. Generate footage with a video model (the `rendermate-generation` skill)
+only when the user asks for a generated shot, then place the clip in the `.rmate` file. When
+generated shots would help, make the video first and offer them.
 
 Before writing or changing a `.rmate` file, read
 [the document format reference](references/document-format.md), and call `get_rmate_reference`
