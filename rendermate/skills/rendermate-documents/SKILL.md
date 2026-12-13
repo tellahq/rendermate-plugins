@@ -1,6 +1,6 @@
 ---
 name: rendermate-documents
-description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_file, get_frame, get_filmstrip, get_file_frames and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
+description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_file, get_frame, get_filmstrip, get_file_frames, create_export and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like, or build or change a Blender `.blend` scene with Python.
 ---
 
 # Editing `.rmate` videos and versioned text files
@@ -105,6 +105,37 @@ whole video, move its last keyframe's time.
 | `file.composition_failed` | A Blender, Remotion or HyperFrames project didn't build or render; the message says why | Fix the project's files, then retry. |
 | `file.remotion_license_required` | Nobody in the organization has confirmed Remotion's licence yet | Ask an organization admin to confirm it under **Remotion licence** in the dashboard's organization settings, then retry. |
 | `file.contended` | Too many edits reached the file at once, and Rendermate saved none of yours | Send the same request again. |
+
+## Building and editing a Blender scene
+
+Where Blender editing is on for the organization, an agent builds and changes a `.blend` with
+Python instead of text, in a Blender that keeps the scene open between calls, and never runs
+Blender itself:
+
+1. **Create or change it with `edit_file` and `code`.** Keep the file in a folder of its own,
+   such as `hero/scene.blend`: an export renders a `.blend` from its folder. The code runs with
+   `bpy`, `D` (`bpy.data`) and `C` (`bpy.context`); set `result` to return a JSON value, and what
+   it prints comes back too. A script that runs to its end saves the scene as the file's newest
+   version (`list_versions` lists them). One that fails changes nothing and returns its line and
+   traceback: fix that line and send it again. A new path starts from an empty scene, so add a
+   camera (set `scene.camera`) and a light before you render. Make several changes per script.
+2. **Check it with `inspect_file`.** It returns `scene`: each object's transform, materials and
+   modifiers, and its `framing` in the camera's view (`pixels` as `[left, top, right, bottom]` at
+   the scene's resolution, `in_frame`, `cropped`), and the simulations that aren't baked
+   (`unbaked`). Aim the camera and place objects with it before rendering.
+3. **Look with `get_frame` and `quality`.** `draft` (Workbench at half size, no subdivision, under
+   a second) shows layout; `preview` (the scene's engine at half size with few samples, about a
+   second) shows materials and light. Draft drops subdivision, so check rounded shapes in preview.
+   `final` renders exactly as the export will, which takes seconds to minutes with the scene's
+   samples: use it once before exporting. `time` counts seconds from the scene's first frame.
+4. **Export it when it's done** with `create_export` on the `.blend` (see `rendermate-sharing`),
+   which renders every frame at final quality. Bake simulations first: an export refuses unbaked
+   ones.
+
+Animate with keyframes (`obj.keyframe_insert("location", frame=24)`), and set
+`scene.frame_start`, `scene.frame_end` and `scene.render.fps`. Calls within 5 minutes of each
+other use the open scene; after that, the next call opens it again, which takes a few seconds for
+a big file. Each call costs the GPU time Blender spends on it.
 
 ## Versions, aliases and forks
 
