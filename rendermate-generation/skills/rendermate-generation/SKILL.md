@@ -93,7 +93,7 @@ data file.
 
 ## Cost and care
 
-- The user's organization pays credits for every generation. It pays the most for video, and
+- The user's organization pays for every generation. It pays the most for video, and
   more for longer, higher-resolution clips. Confirm the model, duration and resolution with the
   user before a full-quality video, and draft first when you can.
 - `cancel_generation` asks the provider to stop. If the provider already started, it may finish,

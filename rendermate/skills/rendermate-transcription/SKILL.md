@@ -34,7 +34,7 @@ transcript as a new file, `transcript.json`.
 4. **Read it.** The generation's `outputs` list the transcript file. Call `get_file` on it
    to read its `content` (or fetch `download_url`).
 
-The user's organization pays credits for each transcription, by the length of the audio. Before
+The user's organization pays for each transcription, by the length of the audio. Before
 you transcribe a recording, look for an earlier transcript, so the organization doesn't pay twice.
 Check `list_generations` for a transcription of the same file, and `list_files` in the
 recording's folder.

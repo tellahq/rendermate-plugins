@@ -147,7 +147,7 @@ whole video, move its last keyframe's time.
   To use the frame as media, in a composition or as a model's input, pass `save_as` with a path
   such as `stills/intro.png` to also save it as a workspace file. `get_file_frames` takes
   `save_as` too, for a still of a video file.
-- The organization pays credits the first time you render a frame. Rendering the same frame of
+- The organization pays the first time you render a frame. Rendering the same frame of
   the same version again is free.
 - `get_filmstrip` returns many moments of a version in one image: 16 spread over the whole
   version by default, or the moments from `start` to `end` every `interval` seconds, at most 24.

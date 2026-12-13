@@ -18,7 +18,7 @@ link, or exported. Pick by what the user needs:
 
 For Blender, HyperFrames, and Remotion projects, pass `scene`/`frames` (Blender), `arguments`
 (HyperFrames/Remotion), or `composition` (Remotion). Unchanged project files reuse the engine's
-content-addressed cache at zero render credit cost. To use a project inside a `.rmate` file, export
+content-addressed cache at no render cost. To use a project inside a `.rmate` file, export
 it with `format: "webm"` and `save_as` outside the project folder (e.g. `renders/hero.webm`), then
 import that `.webm` in `.rmate`.
 
@@ -100,7 +100,7 @@ after that use the new file, so only do that when the user asks.
 5. `revoke_link` stops the page, embed and HLS stream for everyone, for good. Confirm with the
    user first. To pause sharing for a while, set `expires_at` instead.
 
-When someone watches through a link, the organization pays credits for rendering each part the
+When someone watches through a link, the organization pays for rendering each part the
 first time and for serving the video. Don't open or test-play links on the user's behalf.
 
 `get_link_playback` returns a signed HLS (`.m3u8`) `playlist_url` for the user's own player,

@@ -36,14 +36,14 @@ imports from the URL you give. For a transcription, Rendermate sends the recordi
 transcription provider the model uses. In ChatGPT and Codex, Rendermate sends a generation's
 prompt and input files to the model's provider.
 
-Your organization pays Rendermate credits for rendering, playback, storage, transcription and
+Your organization pays Rendermate from its prepaid balance for rendering, playback, storage, transcription and
 generation.
 
 ## Skills
 
 | Skill | What it covers |
 | --- | --- |
-| `rendermate` | The workspace, which tool fits which goal, errors, long-running calls and credits |
+| `rendermate` | The workspace, which tool fits which goal, errors, long-running calls and the balance |
 | `rendermate-files` | Importing, uploading, listing, moving and deleting files |
 | `rendermate-documents` | Making and editing `.rmate` videos, versions, aliases and forks |
 | `rendermate-sharing` | Previews, links, embeds, HLS streams and exports |
