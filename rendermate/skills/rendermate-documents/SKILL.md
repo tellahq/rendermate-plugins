@@ -150,8 +150,8 @@ whole video, move its last keyframe's time.
   `save_as` too, for a still of a video file.
 - The organization pays the first time you render a frame. Rendering the same frame of
   the same version again is free.
-- `get_filmstrip` returns many moments of a version in one image: 16 spread over the whole
-  version by default, or the moments from `start` to `end` every `interval` seconds, at most 24.
+- `get_filmstrip` returns many moments of a version in one image: up to 16 spread evenly over
+  the whole version by default, the last near its end, or the moments from `start` to `end` every `interval` seconds, at most 24.
   The organization pays for it as one render, by how long the render takes. For small text or
   detail, look at one moment with `get_frame`.
 - Look for what the user cares about: is the right clip on screen, is the text readable and

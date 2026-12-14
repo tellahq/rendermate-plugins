@@ -20,7 +20,9 @@ For Blender, HyperFrames, and Remotion projects, pass `scene`/`frames` (Blender)
 (HyperFrames/Remotion), or `composition` (Remotion). Unchanged project files reuse the engine's
 content-addressed cache at no render cost. To use a project inside a `.rmate` file, export
 it with `format: "webm"` and `save_as` outside the project folder (e.g. `renders/hero.webm`), then
-import that `.webm` in `.rmate`.
+import that `.webm` in `.rmate`. A project's folder includes every folder below it: a `.blend` at
+`hero/scene.blend` can't save to `hero/renders/…`, and one at the top of a folder that holds other
+scenes' folders reads all of them, so keep each scene in a folder of its own.
 
 While you make or edit a video, the preview is the default: `upload_file` and
 `edit_file` return a preview link of the version they saved, and you give the user the newest

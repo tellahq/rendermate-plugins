@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_balance, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, browser_type, browser_press_key, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and the balance work. Use when the user mentions Rendermate, asks to make, host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_balance, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, list_exports, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, browser_type, browser_press_key, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and the balance work. Use when the user mentions Rendermate, asks to make, host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -105,13 +105,15 @@ when they want a file.
   `launch/Q3 update.rmate`) or by its immutable ID (`fil_…`, or `doc_…` for migrated `.rmate`
   files). Everything else has an ID with a type prefix, such as `lnk_…` or `ws_us_…`. Copy IDs
   exactly from tool results. Never build or guess one.
-- **Argument names.** A tool that works on a file takes it as `path` (its path or ID). A tool that
-  takes one other ID calls it `id`, such as `get_export`, `revoke_link` or `browser_scroll` with
+- **Argument names.** A tool that works on one file takes it as `path` (its path or ID), except
+  `move_file`, which takes `from` and `to`. `list_files` and `sync_files` take a folder as
+  `prefix`, such as `launch/`, not `path`. A tool that takes one other ID calls it `id`, such as `get_export`, `revoke_link` or `browser_scroll` with
   the export's, link's or cloud recorder's ID. A tool that takes two IDs names both, such as
   `stop_recording` with `cloud_recorder_id` and `recording_id`. Read a tool's schema rather than
   reusing the names another tool took.
 - **Lists.** Tools that list return one page at a time. Most list newest first, `list_files`
-  lists by path and `list_workspaces` lists oldest first. When a result has `next`, pass it as
+  lists by path and `list_workspaces` lists oldest first. Most take `limit`; `list_exports`
+  doesn't, and returns 50 to a page. When a result has `next`, pass it as
   `after` to get the next page, or as `before` for `list_versions`. Stop paging once you have
   what you need.
 - **Times** are RFC 3339 strings, such as `2026-12-31T17:00:00Z`.
