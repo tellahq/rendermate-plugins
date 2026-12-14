@@ -19,7 +19,7 @@ files are stored content-addressed.
 | At a URL on the public internet | `import_file` |
 | In the user's Google Drive or Dropbox | `search_connected_files`, then `import_file` with `connected_file` |
 | On this machine, and you can run commands | `upload_file` (one file) or `sync_files` (a folder) |
-| Inline text or `.rmate` JSX you want to write | `upload_file` with `content` |
+| Inline text or `.rmate` TSX you want to write | `upload_file` with `content` |
 | On this machine, with the `rendermate` CLI installed | `rendermate sync ./folder` or `rendermate files put` |
 | On the user's device, in a chat app | `request_files` |
 | Not made yet: the user wants to record their screen or camera | `request_recording`, or `rendermate record` with a shell on their Mac |

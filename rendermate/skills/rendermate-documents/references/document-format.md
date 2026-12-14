@@ -31,7 +31,7 @@ choice comparisons (`mode === "dark"`) are all supported; pass component argumen
 
 ## Structure and core rules
 
-```jsx
+```tsx
 import intro from "launch/intro.mp4";
 import logo from "brand/logo.png";
 import inter from "host://font/inter" with {family: "Inter", weight: "700", style: "normal"};
@@ -103,7 +103,7 @@ Every example here is valid as written. Import workspace files and built-in font
 `export default`, under the `id` their nodes use (`assetId="intro"`, `fontId: "inter"`). The
 extension tells the kind; add `with {type: "…"}` when it doesn't:
 
-```jsx
+```tsx
 import intro from "launch/intro.mp4";
 import logo from "brand/logo.png";
 import brand from "brand/Brand-Bold.ttf" with {family: "Brand", weight: "700", style: "normal"};
@@ -122,28 +122,28 @@ font/space-grotesk (Space Grotesk).
 
 A background, a shape and a text:
 
-```jsx
+```tsx
 <fill id="bg" paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
 ```
 
-```jsx
+```tsx
 <shape id="dot" common={{start: 0, duration: 3}} geometry={{type: "circle", center: {x: 1920, y: 1080}, radius: 200}} paint={{style: "fill", source: {type: "solid", color: "#ffd84d"}}} />
 ```
 
-```jsx
+```tsx
 <text id="title" common={{start: 0, duration: 3, opacity: fadeIn}} content={{type: "paragraph", text: "Hello world", position: {x: 240, y: 1720}, width: 3360, align: "left", style: {fontId: "inter", fontSize: 192, color: "#ffffff"}}} />
 ```
 
 A video or image. A video is silent without `audio`:
 
-```jsx
+```tsx
 <media id="clip" common={{start: 0, duration: 4}} assetId="intro" destination={{x: 0, y: 0, width: 3840, height: 2160}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
 ```
 
 A group, whose children's times are on the same clock as the group's, not counted from its
 `start`, so this circle shows from 1 to 3 seconds:
 
-```jsx
+```tsx
 <group id="cards" common={{start: 1, duration: 3, opacity: 0.9}}><shape id="pip" common={{start: 1, duration: 2}} geometry={{type: "circle", center: {x: 200, y: 200}, radius: 40}} paint={{style: "fill", source: {type: "solid", color: "#ffffff"}}} /></group>
 ```
 
@@ -152,13 +152,13 @@ markers, filters, `use` and `style`. Any attribute or text animates when its val
 `Doc.keys(…)`, an expression, or a string joined with one; SVG's own `animate` elements are not
 read. `get_rmate_reference` with `name: "svg"` has the rest.
 
-```jsx
+```tsx
 <svg id="badge" common={{start: 0, duration: 3}} destination={{x: 660, y: 240, width: 600, height: 600}} viewBox="0 0 100 100"><circle cx={50} cy={50} r={Doc.keys([0, 10], [1, 45])} fill="#ffd84d" /><path d="M30 52 L45 66 L72 36" fill="none" stroke="#10233f" strokeWidth={6} transform={`rotate(${Doc.exp.time() * 90} 50 50)`} /></svg>
 ```
 
 Sound. Sound files live in `media`, and `gain` 1 is the original amplitude:
 
-```jsx
+```tsx
 <audio id="music" common={{start: 0, duration: 6}} assetId="intro" sourceIn={2} gain={Doc.keys([0, 0], [1, 0.8], [4, 0.8], [6, 0])} />
 ```
 
@@ -177,15 +177,15 @@ operators, `Math.*`, and `Doc.exp.*` (`Doc.exp.time()`, `Doc.exp.canvas.width`, 
 `Doc.exp.numLayers()`, `Doc.exp.clamp(…)`, `Doc.exp.mod(…)`, etc.). Before `export default`,
 declare named curves, function curves, constants and components:
 
-```jsx
+```tsx
 const fadeIn = Doc.keys([0, 0, "easeOutCubic"], [0.6, 1]);
 ```
 
-```jsx
-const pulse = (t, speed) => 0.5 + 0.5 * Math.sin(t * speed);
+```tsx
+const pulse = (t: Scalar, speed: Scalar) => 0.5 + 0.5 * Math.sin(t * speed);
 ```
 
-```jsx
+```tsx
 const BRAND = "#10233f"; const WORDS = ["Plan", "Record"];
 ```
 
@@ -197,15 +197,15 @@ Repeat a node 1 to 1024 times with `repeat` and `count`, or a component once for
 list with a `.map` between `repeat`'s tags, each item its copy's `id` and the props it changes.
 Outside a `repeat`, `.map` writes one node per item:
 
-```jsx
+```tsx
 <repeat id="dots" common={{start: 0, duration: 3}} count={8} stagger={0.1}><shape common={{duration: 2, opacity: pulse(Doc.exp.time(), 2)}} geometry={{type: "circle", center: {x: 200 + Doc.exp.index() * 120, y: 540}, radius: 16}} paint={{style: "fill", source: {type: "solid", color: BRAND}}} /></repeat>
 ```
 
-```jsx
+```tsx
 <repeat id="chips" common={{start: 0, duration: 4}} stagger={0.3}>{[{id: "plan", text: "Plan", y: 300}, {id: "record", text: "Record", y: 500}].map((item) => (<Label {...item} />))}</repeat>
 ```
 
-```jsx
+```tsx
 {WORDS.map((word, index) => (<Label id={"word-" + index} common={{start: index * 2, duration: 3}} text={word} y={400} />))}
 ```
 

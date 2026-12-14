@@ -202,7 +202,7 @@ name what may stop working.
 
 You can undo a `move_file` by moving the file back. `.rmate` files keep the old path after a rename.
 Their committed versions keep playing, but the next edit fails with `file.media_not_found`
-until you change the path in the JSX or move the file back. Tell the user that when you rename.
+until you change the path in the TSX or move the file back. Tell the user that when you rename.
 
 To delete many things, list them all, get one confirmation for the whole list, then call the
 delete tool once per item. Never use `sync_files` with an empty `files` list to clear a folder.

@@ -1,11 +1,11 @@
 ---
 name: rendermate-documents
-description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as JSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_file, get_frame, get_filmstrip, get_file_frames, create_export and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
+description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as TSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_file, get_frame, get_filmstrip, get_file_frames, create_export and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
 ---
 
 # Editing `.rmate` videos and versioned text files
 
-A `.rmate` file is a versioned video composition written as JSX: one `<timeline>` element whose
+A `.rmate` file is a versioned video composition written as TSX: one `<timeline>` element whose
 children are the nodes (clips, images, text, shapes, sound), each an element whose tag is its type.
 Every other UTF-8 text file in a workspace (JSON, TypeScript, Markdown, etc.) is versioned the same
 way. Each change is a **commit**, which makes a new numbered version (`1, 2, 3, …`) with a message.
@@ -80,7 +80,7 @@ you can change the description or path with `update_file` (without making a new 
 }
 ```
 
-Copy `old_text` from the JSX you read. For `.rmate` files, only two things may differ from the JSX:
+Copy `old_text` from the TSX you read. For `.rmate` files, only two things may differ from the TSX:
 the spaces and line breaks between tokens, and a comma before a closing `}`, `]` or `)`. Keep each
 object's fields in the order `get_file` printed them, and keep the quotes as they are. Short text
 like `duration: 3` occurs in many nodes, so anchor it on the node's `id`. The video's length is in
@@ -96,9 +96,9 @@ whole video, move its last keyframe's time.
 | --- | --- | --- |
 | `file.version_conflict` | Someone committed after your `base_version`. `newest_version` says which is newest. | Call `get_file` again, redo your change on what's there now and commit on the new version. Never resend the old edits unchanged, because they may undo the changes in the other commit. |
 | `jsx.edit.unmatched`, `file.edit_unmatched`, `file.edit_ambiguous` | An `old_text` isn't in the text, or is there more than once, after the edits before it. The message gives the lines it's on, or quotes the nearest match and says how it differs. | Change `old_text` to what the quoted lines have, or include the node's `id="…"` or more surrounding lines. If the file may have changed, read it again. |
-| `jsx.unreadable` | Rendermate can't read the JSX. The message shows every problem with its line and column, and `diagnostics` lists them, each with a `code`, `line`, `column`, `node_id` and `hint`. | Fix every one before sending again: write what each `hint` says at its line. For `edits`, the lines are those of the JSX after your edits, and `edit` says where in your `new_text`. |
-| `expression.too_large` | Your edit's expressions, such as `.map` calls and constants, expand into more than 8 MB of JSX | Write fewer expressions in one edit, or share a repeated part as a curve. |
-| `document.invalid` | Rendermate can't validate the `.rmate` composition. `diagnostics` lists each problem with its `code`, `message`, `hint` and location (`line` and `column` in the JSX, `node_id`, `asset_id` or a `pointer`). | Fix each named node or asset as its `hint` says. Change nothing else. The format reference lists the common codes. |
+| `jsx.unreadable` | Rendermate can't read the TSX. The message shows every problem with its line and column, and `diagnostics` lists them, each with a `code`, `line`, `column`, `node_id` and `hint`. | Fix every one before sending again: write what each `hint` says at its line. For `edits`, the lines are those of the TSX after your edits, and `edit` says where in your `new_text`. |
+| `expression.too_large` | Your edit's expressions, such as `.map` calls and constants, expand into more than 8 MB of TSX | Write fewer expressions in one edit, or share a repeated part as a curve. |
+| `document.invalid` | Rendermate can't validate the `.rmate` composition. `diagnostics` lists each problem with its `code`, `message`, `hint` and location (`line` and `column` in the TSX, `node_id`, `asset_id` or a `pointer`). | Fix each named node or asset as its `hint` says. Change nothing else. The format reference lists the common codes. |
 | `file.media_not_file`, `file.media_not_found` | A source isn't a workspace file, or no file has that path | Import or upload the file (see `rendermate-files`), or fix the path. |
 | `file.project_import` | The `.rmate` file imported a Blender, HyperFrames or Remotion project directly | Render it to a workspace `.webm` file first (see `rendermate-sharing`, `format: "webm"`, `save_as: "renders/….webm"`), then import that `.webm` file in `.rmate`. |
 | `file.composition_rendering` | A project render is still running | Retry in a minute. |
@@ -127,13 +127,13 @@ whole video, move its last keyframe's time.
   Each finding has a `kind` (such as text.clipped, text.overlap, frame.empty, font.fallback,
   scene3d.off_frame, audio.past_end or audio.overlap; limit.echo and the like for limits), the
   node's `path`, when it holds and is worst (`worst_at`), and `source`: the file, version and
-  `lines` of the JSX `get_file` shows, an imported `.rmate` file's when the node is written there.
+  `lines` of the TSX `get_file` shows, an imported `.rmate` file's when the node is written there.
   Fix the lines it points to. `next` is the `get_frame` call that shows it with `outline: true`,
   which draws each node's box and path over the frame, the finding's in red.
 - By default `inspect_file` checks every 0.25 seconds and each node's first and last frame. Pass
   `time` for one moment, which also lists every node drawn then, back to front, with its box, or
   `start`, `end` and `interval` for a stretch, and `node` for one node and those under it. Add
-  `audio.loudness` to `checks` to measure the mixed sound. Pass `content` to check JSX you haven't
+  `audio.loudness` to `checks` to measure the mixed sound. Pass `content` to check TSX you haven't
   saved. If it returns `status` `pending`, call it again right away with the same arguments.
 - `upload_file` and `edit_file` list `warnings` for an `.rmate` file: what the renderer draws
   with less of than the file asks for, such as a capped blur or echo. Change the file if the
@@ -168,7 +168,7 @@ whole video, move its last keyframe's time.
 ## Good habits
 
 - One commit per meaningful change, with a message a person would understand in the history.
-- Write times in the JSX in seconds, as the user says them.
+- Write times in the TSX in seconds, as the user says them.
 - When the user's request is ambiguous (which clip, how long, where on screen), ask before you
   commit, or make the change and show a frame so they can correct it.
 - `delete_file` on a `.rmate` file removes every version, alias and link, and its links stop playing.
