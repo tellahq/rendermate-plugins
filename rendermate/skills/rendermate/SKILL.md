@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_balance, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and the balance work. Use when the user mentions Rendermate, asks to make, host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_balance, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, browser_type, browser_press_key, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and the balance work. Use when the user mentions Rendermate, asks to make, host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -161,7 +161,10 @@ coming soon and can't be started yet.
    `browser_scroll`'s `smooth: true` (a short eased glide) or `duration` (one steady speed, such as
    `to: "bottom"` with `duration: 20` for a whole page), so the video doesn't show it jump. Both
    run on the browser's compositor; a script scrolling the page frame by frame from CDP stalls
-   whenever the page's main thread does.
+   whenever the page's main thread does. To show typing, pass `browser_type` a `delay` between
+   characters (such as `0.08`), which also makes each character a real key press for pages that
+   listen for keys. To press several keys, make one `browser_press_key` call with `keys`, `repeat`
+   and `delay`, not a call per key.
 5. Call `stop_cloud_recorder` when you're done. Otherwise it stops itself after `timeout` (1 hour by
    default), or after `idle_timeout` unused (10 minutes by default).
 
