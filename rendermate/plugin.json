@@ -105,7 +105,7 @@
         }
       },
       "publication": {
-        "release_notes": "First release: skills for files, documents, sharing and exports, transcription and generation, with Rendermate's MCP server."
+        "release_notes": "First release. Make, edit and share videos in your Rendermate workspace from ChatGPT: import or upload clips, build and change a video with titles, music and transitions, check any frame, share a review link, export an MP4, transcribe recordings with speaker labels, and generate clips, voice-overs and music."
       }
     }
   }
