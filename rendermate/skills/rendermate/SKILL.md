@@ -118,7 +118,8 @@ when they want a file.
 - **Versions and aliases.** Tools that read a versioned file (a text file or a `.blend` scene)
   take either `version` (a number) or `alias` (a name), never both. With neither, they use
   `latest`. For a `.blend` scene, inspect_file and frames with `quality` read only the newest
-  version.
+  version. They, and every other render of a `.blend`, show its active scene unless you pass
+  another's name as `scene`.
 - **Expiring URLs.** Rendermate signs download URLs, frame images, preview pages and playback
   playlists, and they expire. Give them to the user to open soon, and fetch a fresh one rather than reusing an old
   one. To share a video for good, make a link. Its `url` doesn't expire unless you set
