@@ -47,7 +47,7 @@ Everything lives in one **workspace**:
 | Browse a folder or inspect a file | `list_files`, `get_file` | `rendermate-files` |
 | Make a video, such as a launch video, promo, ad or explainer, even with no media yet | An `.rmate` file: `upload_file`, then `edit_file` | `rendermate-documents` |
 | Make or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file` | `rendermate-documents` |
-| Generate a shot, b-roll, an image, a voice-over or music for a video (only when the user asks for it generated) | The model's tool, then put what it makes in an `.rmate` file | `rendermate-generation` |
+| Generate a shot, b-roll, an image, a voice-over or music for a video (where your tools have a model for it, and only when the user asks for it generated) | The model's tool, then put what it makes in an `.rmate` file | `rendermate-generation` |
 | See what a video file looks like, or keep a still of it | `get_file_frames` (`save_as` keeps it as a file) | `rendermate-documents` |
 | See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
 | Try a variant without touching the original | `fork_file` | `rendermate-documents` |

@@ -5,7 +5,7 @@
     "email": "support@rendermate.com"
   },
   "metadata": {
-    "description": "A video rendering API with AI video generation, audio, storage and playback behind one API key, and an MCP server so Claude, Cursor and other agents can make and edit video. With its plugin, Claude can upload, edit, share, export and transcribe video in Rendermate."
+    "description": "Make, edit, host and share videos with Rendermate. With its plugin, Claude can upload, edit, share, export and transcribe video in Rendermate."
   },
   "plugins": [
     {

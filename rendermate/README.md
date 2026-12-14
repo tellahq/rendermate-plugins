@@ -1,6 +1,7 @@
 # Rendermate
 
-A video rendering API with AI video generation, audio, storage and playback behind one API key, and an MCP server so Claude, Cursor and other agents can make and edit video.
+Rendermate makes, edits, hosts and shares videos. Its MCP server lets an AI model work in your
+Rendermate workspace with your permissions.
 
 This plugin connects Claude, ChatGPT or Codex to Rendermate's MCP server and adds skills that
 teach the model to use it.

@@ -13,8 +13,8 @@ Every version stays until someone deletes the file. You can read, preview, share
 
 To make a video, write a `.rmate` file, even when the workspace has no media: text, shapes,
 gradients, fonts and animation make a whole video on their own, and the user's clips, images and
-music go in as they arrive. Generate footage with a video model (the `rendermate-generation` skill)
-only when the user asks for a generated shot, then place the clip in the `.rmate` file. When
+music go in as they arrive. Where your tools include a video model (the `rendermate-generation`
+skill), generate footage only when the user asks for a generated shot, then place the clip in the `.rmate` file. When
 generated shots would help, make the video first and offer them.
 
 Before writing or changing a `.rmate` file, read
