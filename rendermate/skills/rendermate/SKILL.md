@@ -11,7 +11,8 @@ Everything lives in one **workspace**:
   a path such as `launch/intro.mp4` or `launch/Q3 update.rmate` and backed by an immutable `fil_…`
   (or migrated `doc_…`) ID. Folders are path prefixes. Text files (including `.rmate` compositions)
   and Blender `.blend` scenes are versioned: each edit commits a new numbered version
-  (`1, 2, 3, …`), and an **alias** (such as the built-in `latest`) points at a version.
+  (`1, 2, 3, …`; for a `.blend`, each upload and each script that changes the scene), and an
+  **alias** (such as the built-in `latest`) points at a version.
 - **Links**: a page, an embed and an HLS stream that play a renderable file: a `.rmate` file, a
   Blender, HyperFrames or Remotion project, or a media file. Outside a preview, nothing plays until
   a link exists.
