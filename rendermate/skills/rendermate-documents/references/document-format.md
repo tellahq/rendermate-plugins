@@ -1,7 +1,8 @@
 # The Rendermate document format, for editing
 
-`get_file` returns a `.rmate` composition as JSX, and `upload_file` and `edit_file` take it. For
-the exact TypeScript `.d.ts` declarations of any of the 23 node tags, 50 visual effects, 9 audio
+`get_file` returns a `.rmate` composition as typed TSX, and `upload_file` and `edit_file` accept
+typed TSX and type-check it in-process against `rmate.d.ts` (including typed workspace `.rmate`
+imports) before saving. For the exact TypeScript `.d.ts` declarations of any of the 23 node tags, 50 visual effects, 9 audio
 effects, `Doc.*` / `Doc.exp.*` helpers or nested types (with direct helper types inlined), call
 `get_rmate_reference` (omit `name` for the full index, or pass a tag, effect, category or type
 name). Full guides live at
@@ -18,10 +19,15 @@ name). Full guides live at
 | Nested types, `Doc.*` helpers, `Doc.exp.*` expressions, and shaders | `get_rmate_reference` with `name: "common"`, `"Transform"`, `"Paint"`, `"MediaAudio"`, `"Layer3d"`, `"notation"`, `"expressions"`, `"shaders"` |
 | Complete `rmate.d.ts` for local `tsc --noEmit` | `get_rmate_reference` with `name: "types"` (or public `GET https://api.rendermate.com/rmate.d.ts`) |
 
-To catch wrong attributes, CSS color names, bare angles (`45` instead of `Doc.deg(45)`), animated
-values in static fields (`common.start`, `canvas.width`), bad easings or unknown effects before
-uploading, save `rmate.d.ts` alongside a `.tsx` copy of your document and run
-`tsc --noEmit --jsx preserve --strict --noImplicitAny false --target ESNext --module ESNext --moduleResolution bundler rmate.d.ts doc.tsx`.
+`upload_file` and `edit_file` run strict TypeScript typechecking in-process against `rmate.d.ts`,
+catching wrong attributes, CSS color names, bare angles (`45` instead of `Doc.deg(45)`), animated
+values in static fields (`common.start`, `canvas.width`), bad easings, unknown effects, and wrong
+imported-component props before saving. You can also run `tsc` locally alongside a downloaded
+`rmate.d.ts`:
+`tsc --noEmit --jsx preserve --strict --target ESNext --module ESNext --moduleResolution bundler rmate.d.ts doc.tsx`.
+Type annotations, `import type`, `type` / `interface` declarations, `as const`, `satisfies`, and
+choice comparisons (`mode === "dark"`) are all supported; pass component arguments directly or with
+`{...spread}`, never via `props={{...}}`.
 
 ## Structure and core rules
 
@@ -183,8 +189,8 @@ const pulse = (t, speed) => 0.5 + 0.5 * Math.sin(t * speed);
 const BRAND = "#10233f"; const WORDS = ["Plan", "Record"];
 ```
 
-```jsx
-function Label({text = "Label", y = 0}) { return (<Composition id="label" duration={3} width={1920} height={1080}><text id="t" common={{start: 0, duration: 3, opacity: Doc.keys([0, 0], [0.6, 1]), transform: {translateY: y}}} content={{type: "paragraph", text: text, position: {x: 120, y: 100}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} /></Composition>); }
+```tsx
+function Label({text = "Label", y = 0}: {text?: TextValue; y?: Scalar} = {}) { return (<Composition id="label" duration={3} width={1920} height={1080}><text id="t" common={{start: 0, duration: 3, opacity: Doc.keys([0, 0], [0.6, 1]), transform: {translateY: y}}} content={{type: "paragraph", text: text, position: {x: 120, y: 100}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} /></Composition>); }
 ```
 
 Repeat a node 1 to 1024 times with `repeat` and `count`, or a component once for each item of a
