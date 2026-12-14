@@ -9,7 +9,8 @@ A file in the workspace has a unique path such as `launch/intro.mp4` or `launch/
 and an immutable ID (`fil_…`, or `doc_…` for migrated `.rmate` files). Folders are path prefixes,
 so naming a file `launch/b-roll/city.mp4` makes both folders. A `.rmate` composition imports a
 file by its path (`import intro from "launch/intro.mp4";`). Text files (including `.rmate`,
-JSON, code and Markdown) are versioned automatically; binary files are stored content-addressed.
+JSON, code and Markdown) and Blender `.blend` scenes are versioned automatically; other binary
+files are stored content-addressed.
 
 ## Choose how the file gets in
 

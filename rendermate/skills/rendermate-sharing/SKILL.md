@@ -28,20 +28,21 @@ one without being asked. Export only when the user asks for a file to download, 
 file, and make a link only when they want one to share or embed. A request to make, finish,
 polish, show or send over a video asks for a preview.
 
-In clients that show MCP Apps, these tools also show the user a card in the chat. Still give the
+In clients that show MCP Apps, these tools and `upload_file` also show the user a card in the
+chat; `edit_file` doesn't, so to play an edited version in the chat, call `create_preview` with its
+`version`. Still give the
 user the URL.
 
 `create_preview`, `create_link` and `create_export` take `path` (the file's path or ID) and either a `version`
 (a number) or an `alias` (such as `latest`, the default), never both. The other link tools take the
 link's ID, `lnk_…`, as `id`.
 
-They take only `.rmate` files. To share or preview a video file, such as a cloud recording's MP4,
-save a `.rmate` file that imports it and plays it in one `<media>` node filling a canvas at the
-video's size, with its `audio`, then pass that file.
-
 ## Fixed version or following an alias
 
-For every preview and link, decide whether it plays a fixed version or follows an alias:
+Only files with versions, `.rmate` files and Blender `.blend` scenes, take a `version` or `alias`.
+A link or preview of a HyperFrames or Remotion project, a video or a sound file always plays the
+file as it is now. For a file with versions, decide whether the preview or link plays a fixed
+version or follows an alias:
 
 - **A version** never changes: the link plays exactly that cut forever. Use it for a record of
   what was approved, or when the user says "send this version".
@@ -54,13 +55,14 @@ Everyone with the link sees the new cut, and the link itself never changes. Call
 before `create_link`. A link can't follow an alias that doesn't exist yet: `create_link` returns
 `alias.not_found`. If you can't call `set_alias`, offer a link fixed to the approved version
 instead, and a new link for each later approval. Before you send a client an existing link that
-follows `latest`, say that it shows every edit as soon as anyone commits it. You can't change what a link
-plays. To play something else, move its alias or make a new link.
+follows `latest`, say that it shows every edit as soon as anyone commits it. A link that follows an
+alias, or plays a file without versions, shows each edit, so an edit needs no new link. You can't
+change what a link plays. To play something else, move its alias or make a new link.
 
 ## Previews
 
 `create_preview` with `path` (and `version` or `alias`) returns a `url` on rendermate.com
-that plays the `.rmate` file live, and `expires_at`, 12 hours later. A preview of an alias updates as
+that plays the file live in the browser (a `.rmate` file, a Blender, HyperFrames or Remotion project, or a media file), and `expires_at`, 12 hours later. A project's preview renders nothing on Rendermate's side, so it costs no render; only an export or a link's playback renders it. A preview of an alias updates as
 the alias moves, so the user can watch your edits as you commit them. A preview shows up in no
 list. For anything that must last, make a link.
 
@@ -93,7 +95,9 @@ after that use the new file, so only do that when the user asks.
    `<iframe src="<embed_url>" allow="autoplay; fullscreen" allowfullscreen></iframe>`.
 3. `list_links` returns a file's links, newest first, with what each plays (`version` or `alias`),
    its `url` and `embed_url`, and `revoked_at` on revoked ones. `get_link` returns one. Neither says
-   which version an alias plays now: `get_link_playback`'s `version` does.
+   which version an alias plays now: `get_link_playback`'s `version` does (1 for a file without
+   versions). While that version is still rendering, `get_link_playback` returns
+   `link.preparing`, naming the version: call it again in a few seconds.
 4. `update_link` changes `name`, `description`, `autoplay`, `controls`, `expires_at` or
    `password`. Pass `null` to remove any of them except `autoplay` and `controls`. It can't change
    what the link plays.

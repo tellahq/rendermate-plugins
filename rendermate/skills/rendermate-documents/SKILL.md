@@ -116,7 +116,8 @@ whole video, move its last keyframe's time.
   and `version`. `latest` is built in and always the newest. Links that follow an alias play whatever
   it points at, so when you move `approved`, every link that follows it plays the new version (see
   `rendermate-sharing`).
-- **Forks**: `fork_file` copies versions `1..=N` into a new file with its own history, for a
+- **Forks**: `fork_file` copies a text file's versions `1..=N` (a `.blend` scene can't be forked)
+  into a new file with its own history, for a
   variant (a vertical cut, a shorter version) or a new video from a template. The original doesn't
   change.
 

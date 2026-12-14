@@ -10,11 +10,12 @@ Everything lives in one **workspace**:
 - **Files**: every video, image, audio file, font, `.rmate` composition and text/code file, named by
   a path such as `launch/intro.mp4` or `launch/Q3 update.rmate` and backed by an immutable `fil_…`
   (or migrated `doc_…`) ID. Folders are path prefixes. Text files (including `.rmate` compositions)
-  are versioned: each edit commits a new numbered version (`1, 2, 3, …`), and an **alias** (such as
-  the built-in `latest`) points at a version.
-- **Links**: a page, an embed and an HLS stream that play a `.rmate` file. Outside a preview,
-  nothing plays until a link exists.
-- **Exports**: MP4 or M4A files of a `.rmate` version, to download.
+  and Blender `.blend` scenes are versioned: each edit commits a new numbered version
+  (`1, 2, 3, …`), and an **alias** (such as the built-in `latest`) points at a version.
+- **Links**: a page, an embed and an HLS stream that play a renderable file: a `.rmate` file, a
+  Blender, HyperFrames or Remotion project, or a media file. Outside a preview, nothing plays until
+  a link exists.
+- **Exports**: MP4 or M4A files of a renderable file, to download.
 - **Generations**: calls to AI models, such as transcribing a recording. Rendermate saves what each
   one makes as files.
 
@@ -113,8 +114,10 @@ when they want a file.
   `after` to get the next page, or as `before` for `list_versions`. Stop paging once you have
   what you need.
 - **Times** are RFC 3339 strings, such as `2026-12-31T17:00:00Z`.
-- **Versions and aliases.** Tools that read a versioned text file take either `version` (a number)
-  or `alias` (a name), never both. With neither, they use `latest`.
+- **Versions and aliases.** Tools that read a versioned file (a text file or a `.blend` scene)
+  take either `version` (a number) or `alias` (a name), never both. With neither, they use
+  `latest`. For a `.blend` scene, inspect_file and frames with `quality` read only the newest
+  version.
 - **Expiring URLs.** Rendermate signs download URLs, frame images, preview pages and playback
   playlists, and they expire. Give them to the user to open soon, and fetch a fresh one rather than reusing an old
   one. To share a video for good, make a link. Its `url` doesn't expire unless you set
@@ -182,7 +185,8 @@ name what may stop working.
 
 - `delete_file`: on a media file, versions you already committed keep playing, but the next edit of
   a `.rmate` file that uses it fails with `file.media_not_found` until you remove it or point at
-  another file. On a `.rmate` file, deletes every version, alias and link, so its links stop playing.
+  another file. On a versioned file (such as a `.rmate` file or a `.blend` scene), deletes every
+  version, alias and link, so its links stop playing.
 - `revoke_link`: the page, embed and HLS stream stop working for everyone, for good.
 - `delete_alias`: links that follow the alias stop playing.
 - `sync_files` with `delete_missing: true`: deletes files under the prefix that aren't listed.
