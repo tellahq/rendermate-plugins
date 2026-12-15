@@ -205,6 +205,11 @@ whole video, move its last keyframe's time.
 
 ## Good habits
 
+- To composite 3D models, text or pictures into footage that moves, track it first with
+  the `rendermate/camera-solve` model (see the `rendermate-generation` skill) and edit
+  the `scene` `.rmate` file it saves: it has the footage, the solved camera and a shadow catcher
+  on the floor, with markers on what it followed. Place things by the track file's world
+  positions as the scene's comments say, rather than animating them by hand.
 - One commit per meaningful change, with a message a person would understand in the history.
 - Write times in the TSX in seconds, as the user says them.
 - When the user's request is ambiguous (which clip, how long, where on screen), ask before you
