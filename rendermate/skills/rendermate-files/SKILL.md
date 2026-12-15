@@ -20,6 +20,7 @@ re-uploading, use `edit_blender_file`.
 | --- | --- |
 | At a URL on the public internet | `import_file` |
 | In the user's Google Drive or Dropbox | `search_connected_files`, then `import_file` with `connected_file` |
+| An HDRI, texture or 3D model on Poly Haven or Sketchfab | `import_file` with the asset's page as `url` |
 | On this machine, and you can run commands | `upload_file` (one file) or `sync_files` (a folder) |
 | Inline text or `.rmate` TSX you want to write | `upload_file` with `content` |
 | On this machine, with the `rendermate` CLI installed | `rendermate sync ./folder` or `rendermate files put` |
@@ -81,6 +82,29 @@ The URL must point to the file itself, not a web page about it. An import from a
 page, or from a link that needs a sign-in, fails. If the path is taken, the import fails with
 `file.name_taken` unless you pass `overwrite: true`, which saves the new file as the next version
 (earlier versions stay in history). Ask the user before overwriting an unrelated file.
+
+## Import an HDRI, texture or model from Poly Haven or Sketchfab
+
+Find an asset on polyhaven.com or sketchfab.com (both have open search APIs:
+`https://api.polyhaven.com/assets?t=hdris` and `https://api.sketchfab.com/v3/search?type=models&downloadable=true&q=chair`),
+then call `import_file` with its page as `url`, and follow it with `get_import` as for any URL:
+
+- **Poly Haven** (`https://polyhaven.com/a/<id>`, CC0): `resolution` is `1k`, `2k` (default),
+  `4k`, `8k` or `16k`. An HDRI is one file: `format` `exr` (default) or `hdr`, and `path` names
+  the file, such as `scene/sky.exr`. A texture or model is several files: `format` `blend`
+  (default), `gltf`, `fbx`, `usd` or `mtlx` gives the file with its textures in `textures/`, and
+  `jpg`, `png` or `exr` gives just its texture maps. `path` names the folder they go in.
+- **Sketchfab** (`https://sketchfab.com/3d-models/<name>-<id>`): `format` `glb` (default) is one
+  file at `path`; `gltf` is the model and its textures in the folder at `path`. Downloading needs
+  the user's own Sketchfab account, which they connect on the dashboard's **integrations** page;
+  without it the call fails with `connection.not_connected`.
+
+A Blender scene renders without network, so import into the scene's own folder, such as
+`scene/textures/rock_wall_08` next to `scene/hero.blend`, and load the files from Python by their
+path relative to the `.blend`. Every imported file keeps the asset's `attribution`: its creator,
+licence and a `credit` line, shown by `get_file` and in the dashboard. Crediting the asset where the
+video is shown is up to the user, so tell them its credit line. When the import has a `warning`
+(a licence that forbids commercial use or changes, for example), tell the user before using it.
 
 ## Import from Google Drive or Dropbox
 
