@@ -123,20 +123,24 @@ Docs, Sheets and Slides aren't files you can import. Ask the user to download on
 
 ## Upload a file you have locally
 
-For text files (including `.rmate`, JSON, TypeScript, Markdown), you can pass `content` directly to
-`upload_file` with `path`. For binary files or large UTF-8 files on disk (including `.rmate`,
-up to 64 MiB for text), use `sha256` and `size` instead:
+For short text you write in the call (including `.rmate`, JSON, TypeScript, Markdown), pass
+`content` to `upload_file` with `path`. For a file on disk, binary or text (including `.rmate`,
+up to 64 MiB for text), send its hash instead of pasting it:
 
 1. Compute the file's SHA-256 (lowercase hex) and size in bytes, for example
    `sha256sum intro.mp4` and `stat -c%s intro.mp4` (`shasum -a 256` and `stat -f%z` on macOS).
 2. Call `upload_file` with `path`, `sha256` and `size`. It returns a `status` and, when the
    upload needs more work, `next_step`:
-   - `recorded`: the workspace already had the content. Done.
-   - `upload_required`: send the file with exactly the `upload.method`, `upload.url` and every
-     header in `upload.headers`, for example
-     `curl -X PUT --data-binary @intro.mp4 -H 'content-length: …' -H 'content-type: …' -H 'x-amz-checksum-sha256: …' '<url>'`.
-     The PUT only stages the bytes. Call `upload_file` again with the same `path`, `sha256` and
-     `size` to save the file. Wait for `recorded` before using it.
+   - `recorded`: the workspace already had the content, at this path or another. Done.
+   - `upload_required` for a text file: send the file with exactly the `upload.method`,
+     `upload.url` and every header in `upload.headers`, for example
+     `curl -X PUT --data-binary @scene.py -H 'content-type: …' '<url>'`. That PUT saves the
+     file and answers with it (`"status": "recorded"`), so there's no second call. If it answers
+     with an error, such as a `.rmate` that doesn't check, fix the file and start again from step 1.
+   - `upload_required` for a binary file: PUT it the same way, with every header (such as
+     `x-amz-checksum-sha256`). That PUT only stages the bytes: call `upload_file` again with the
+     same `path`, `sha256` and `size` to save the file. It doesn't exist until that call answers
+     `recorded`, so an `.rmate` import or a Blender script can't read it before then.
    - `multipart_upload_required` (binary files over 100 MiB): split the file into parts of
      `multipart.part_size` bytes (the last part is the rest), PUT part *n* to `multipart.parts[n-1].url`
      with its headers, and keep the `ETag` response header of each PUT. Then call `upload_file`
@@ -163,7 +167,7 @@ To upload a binary file that's still being written, such as a live recording, as
 1. Call it with `prefix` (the workspace folder, ending in `/`) and `files`: each file's `path`
    relative to the folder, `sha256` and `size`, up to 1000 files.
 2. The result lists the files the workspace already has in `recorded`. Upload each file in
-   `uploads` with its `upload` (or `multipart`), as above.
+   `uploads` with its `upload` (or `multipart`), as above. A text file's PUT saves it.
 3. Call `sync_files` again with the same files, adding `multipart` to files that had multipart
    uploads, until `uploads` is empty.
 

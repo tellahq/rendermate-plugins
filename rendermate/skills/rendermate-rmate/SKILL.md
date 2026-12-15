@@ -79,9 +79,11 @@ canvas to another shape first if the video needs one, such as 2160×3840 for ver
 you can change the description or path with `update_file` (without making a new version).
 
 For a large `.rmate` or other UTF-8 file on disk (up to 64 MiB), pass `path`, `sha256` (lowercase
-hex) and `size` in bytes instead of `content`. If `upload_file` returns `upload_required`, follow
-`next_step`: PUT the file to `upload.url` with every header in `upload.headers`, then call
-`upload_file` again with the same `path`, `sha256` and `size`. Wait for `recorded` before using it.
+hex) and `size` in bytes instead of `content`. If `upload_file` returns `upload_required`, PUT
+the file to `upload.url` with every header in `upload.headers`, such as
+`curl -X PUT --data-binary @intro.rmate -H 'content-type: …' '<url>'`. That PUT saves the file and
+answers as `upload_file` would: with the saved file, or with the errors to fix before you upload
+again.
 
 ### An example edit
 
