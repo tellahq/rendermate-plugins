@@ -112,11 +112,7 @@ export default (
   `common.duration` are in seconds on the enclosing composition's clock (the canvas's, or a
   `composition`'s own) and cannot exceed `canvas.duration`. A `group` keeps that clock: its
   children's `start` is not counted from the group's.
-- **Paint order:** siblings draw in the order they're written, so a later node draws over an
-  earlier one. To bring a node forward, move its element. Write no `common.order`. Older documents
-  give every node an `order` key (`"a0"` under `"a1"`, `"a1V"` between `"a1"` and `"a2"`), and
-  siblings have keys all or none (`validation.partial_order`): in one of those, give a node you add
-  a key too.
+- **Paint order:** for static stacking, omit `common.order` and write siblings back to front. If one has a key, give every drawable sibling a key, lowest at the back (`"a0"` to `"az"`, then `"b00"` to `"bzz"`). A fractional tail cannot end in `0`: use `"a0V"`, never `"a00"`. To swap keys, step both at the same `"composition"` time, not `"timeline"`. Audio nodes and children of a sequence take no key.
 - **Files, fonts and shaders:** upload with `upload_file` or import with `import_file` first, then
   import each file by its workspace path under a lowercase name its nodes use as the asset `id`
   (`import intro from "launch/intro.mp4";`, then `assetId="intro"`, or `fontId: "inter"` in a text
@@ -124,7 +120,7 @@ export default (
   `media`, `image`, `svg`, `lottie`, `model`, `font`, `lut`, `sksl` or `wgsl`, such as
   `import confetti from "fx/confetti.json" with {type: "lottie"};`. Images also accept
   `colorSpace`, LUTs accept `dimension`, and fonts give
-  `with {family: "Inter", weight: "700", style: "normal"}`. Built-in variable fonts import
+  `with {family: "Inter", weight: "700", style: "normal"}`. Built-in fonts import
   from `"host://font/<slug>"` with no upload (the next section lists all 20). A file is always in
   the workspace, never an HTTP or `data:` URL (`file.media_not_file`). Custom SkSL or WGSL shaders
   can be declared once with ``const vignette = Doc.sksl`…`;`` (or ``Doc.wgsl`…`;``) and reused via
@@ -158,15 +154,41 @@ import brand from "brand/Brand-Bold.ttf" with {family: "Brand", weight: "700", s
 import inter from "host://font/inter" with {family: "Inter", weight: "700", style: "normal"};
 ```
 
-Built-in variable fonts need no upload; import `"host://font/<slug>"` with `family`, `weight` and
-`style`:
-font/archivo (Archivo), font/barlow (Barlow), font/caveat (Caveat), font/dm-sans (DM Sans),
-font/figtree (Figtree), font/inter (Inter), font/lora (Lora), font/merriweather (Merriweather),
-font/montserrat (Montserrat), font/nunito-sans (Nunito Sans), font/open-sans (Open Sans),
-font/oswald (Oswald), font/playfair-display (Playfair Display), font/poppins (Poppins),
-font/raleway (Raleway), font/roboto (Roboto), font/roboto-flex (Roboto Flex),
-font/roboto-mono (Roboto Mono), font/source-sans-3 (Source Sans 3),
-font/space-grotesk (Space Grotesk).
+Import `"host://font/<slug>"` with `family`, `weight` and `style`. One variable font import covers its full `wght` range: set numeric `fontWeight: 700` rather than `"bold"`. The import's `weight` applies when the text style omits `fontWeight`. Google Fonts' Inter v4.001 supports `fontVariations: {opsz: 32}` (range 14–32). Upload a matching `.ttf` or `.otf` for other axes or static weights.
+
+| Slug | Family | Weight | `fontVariations` axes |
+| --- | --- | --- | --- |
+| archivo | Archivo | 100–900 | wght, wdth |
+| barlow | Barlow | 500 | Static |
+| caveat | Caveat | 400–700 | wght |
+| dm-sans | DM Sans | 100–1000 | wght, opsz |
+| figtree | Figtree | 300–900 | wght |
+| inter | Inter | 100–900 | wght, opsz |
+| lora | Lora | 400–700 | wght |
+| merriweather | Merriweather | 300–900 | wght, wdth, opsz |
+| montserrat | Montserrat | 100–900 | wght |
+| nunito-sans | Nunito Sans | 200–1000 | wght, wdth, opsz, YTLC |
+| open-sans | Open Sans | 300–800 | wght, wdth |
+| oswald | Oswald | 200–700 | wght |
+| playfair-display | Playfair Display | 400–900 | wght |
+| poppins | Poppins | 500 | Static |
+| raleway | Raleway | 100–900 | wght |
+| roboto | Roboto | 100–900 | wght, wdth |
+| roboto-flex | Roboto Flex | 100–1000 | wght, wdth, opsz, slnt, GRAD, XOPQ, YOPQ, XTRA, YTUC, YTLC, YTAS, YTDE, YTFI |
+| roboto-mono | Roboto Mono | 100–700 | wght |
+| source-sans-3 | Source Sans 3 | 200–900 | wght |
+| space-grotesk | Space Grotesk | 300–700 | wght |
+
+Two layers swap at 2 seconds:
+
+```tsx
+<fill id="red" common={{order: {type: "steps", timeDomain: "composition",
+  steps: [{time: 0, value: "a0"}, {time: 2, value: "a1"}]}}}
+  paint={{style: "fill", source: {type: "solid", color: "#ff0000"}}} />
+<fill id="blue" common={{order: {type: "steps", timeDomain: "composition",
+  steps: [{time: 0, value: "a1"}, {time: 2, value: "a0"}]}}}
+  paint={{style: "fill", source: {type: "solid", color: "#0000ff"}}} />
+```
 
 A background, a shape and a text:
 
@@ -248,6 +270,8 @@ so the same effect draws on an icon, a logo outline or a chart's line:
 ```tsx
 <shape id="tick" common={{start: 0, duration: 6, effects: [{id: "draw", effect: {type: "trimPath", start: 0, end: Doc.keys([0, 0, "easeInOutCubic"], [1, 1])}}]}} geometry={{type: "path", path: "M300 600 L380 680 L540 500", fillType: "winding"}} paint={{style: "stroke", strokeWidth: 16, strokeCap: "round", strokeJoin: "round", source: {type: "solid", color: "#3ddc97"}}} />
 ```
+
+Shadow `blur` (shape, text, decoration) and the `blur` and `dropShadow` effects' `radiusX` and `radiusY` take Gaussian sigma in pixels. Halve CSS `box-shadow` and `text-shadow` blur radii (`20px` becomes `10`); copy CSS `blur()` and `drop-shadow()` filter values directly.
 
 A dot that springs in, glows, and blurs as it moves:
 

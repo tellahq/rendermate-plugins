@@ -8,9 +8,11 @@ description: Covers getting files into a Rendermate workspace and managing them,
 A file in the workspace has a unique path such as `launch/intro.mp4` or `launch/Q3 update.rmate`
 and an immutable ID (`fil_…`, or `doc_…` for migrated `.rmate` files). Folders are path prefixes,
 so naming a file `launch/b-roll/city.mp4` makes both folders. A `.rmate` composition imports a
-file by its path (`import intro from "launch/intro.mp4";`). Text files (including `.rmate`,
-JSON, code and Markdown) and Blender `.blend` scenes are versioned automatically; other binary
-files are stored content-addressed.
+file by its path (`import intro from "launch/intro.mp4";`). Every file in a workspace (text files
+including `.rmate`, JSON, code and Markdown, Blender `.blend` scenes, and binary media) is
+versioned automatically: uploading new bytes with `overwrite: true` commits the next version and
+keeps earlier versions in history. To edit or inspect a `.blend` scene with Python instead of
+re-uploading, use `edit_blender_file`.
 
 ## Choose how the file gets in
 
@@ -76,8 +78,9 @@ and ask the user to run `rendermate login`, which opens a browser.
    without pausing.
 
 The URL must point to the file itself, not a web page about it. An import from a video site's
-page, or from a link that needs a sign-in, fails. If the path is taken, the import fails with `file.name_taken`
-unless you pass `overwrite: true`. Ask the user before you overwrite.
+page, or from a link that needs a sign-in, fails. If the path is taken, the import fails with
+`file.name_taken` unless you pass `overwrite: true`, which saves the new file as the next version
+(earlier versions stay in history). Ask the user before overwriting an unrelated file.
 
 ## Import from Google Drive or Dropbox
 
@@ -119,7 +122,8 @@ up to 64 MiB for text), use `sha256` and `size` instead:
    fresh one.
 
 If the path is taken, `upload_file` fails with `file.name_taken` unless you pass
-`overwrite: true`. Ask the user before you overwrite.
+`overwrite: true`, which saves the upload as the next version (earlier versions stay in history).
+Ask the user before overwriting an unrelated file.
 
 To upload a binary file that's still being written, such as a live recording, as it grows:
 

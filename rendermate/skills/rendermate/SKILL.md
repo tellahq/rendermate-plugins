@@ -1,6 +1,6 @@
 ---
 name: rendermate
-description: Covers Rendermate's MCP server, with get_account, get_balance, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, update_file, move_file, delete_file, list_versions, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, list_exports, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, browser_type, browser_press_key, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and the balance work. Use when the user mentions Rendermate, asks to make, host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
+description: Covers Rendermate's MCP server, with get_account, get_balance, list_workspaces, import_file, get_import, upload_file, sync_files, create_upload_token, request_files, request_recording, choose_files, search_files, list_files, get_file, edit_file, edit_blender_file, update_file, move_file, delete_file, list_versions, inspect_rmate_file, get_frame, get_filmstrip, get_file_frames, fork_file, delete_alias, create_preview, create_link, set_alias, revoke_link, create_export, get_export, list_exports, create_transcode, get_transcode, get_generation, cloud recorders (start_cloud_recorder, get_cloud_recorder, list_cloud_recorders, take_screenshot, browser_scroll, browser_type, browser_press_key, start_recording, stop_recording, stop_cloud_recorder), each model's own tool (create_generation__<author>__<model>, such as create_generation__elevenlabs__scribe_v2 or create_generation__rendermate__audio_levels), and list_models and get_model where your tools have them. It says which workspace you act in, which tool and skill fit each goal, and how lists, errors, background calls, cloud recorders and the balance work. Use when the user mentions Rendermate, asks to make, host, edit, share, export or transcribe a video with it, or a Rendermate tool returns an error.
 ---
 
 # Working in Rendermate
@@ -9,10 +9,10 @@ Everything lives in one **workspace**:
 
 - **Files**: every video, image, audio file, font, `.rmate` composition and text/code file, named by
   a path such as `launch/intro.mp4` or `launch/Q3 update.rmate` and backed by an immutable `fil_…`
-  (or migrated `doc_…`) ID. Folders are path prefixes. Text files (including `.rmate` compositions)
-  and Blender `.blend` scenes are versioned: each edit commits a new numbered version
-  (`1, 2, 3, …`; for a `.blend`, each upload and each script that changes the scene), and an
-  **alias** (such as the built-in `latest`) points at a version.
+  (or migrated `doc_…`) ID. Folders are path prefixes. Every file (text files including `.rmate`
+  compositions, Blender `.blend` scenes, and binary media) is versioned: each edit or new upload
+  commits a new numbered version (`1, 2, 3, …`), and an **alias** (such as the built-in `latest`)
+  points at a version.
 - **Links**: a page, an embed and an HLS stream that play a renderable file: a `.rmate` file, a
   Blender, HyperFrames or Remotion project, or a media file. Outside a preview, nothing plays until
   a link exists.
@@ -48,8 +48,9 @@ Everything lives in one **workspace**:
 | Browse a folder or inspect a file | `list_files`, `get_file` | `rendermate-files` |
 | Make a video, such as a launch video, promo, ad or explainer, even with no media yet | An `.rmate` file: `upload_file`, then `edit_file` | `rendermate-documents` |
 | Make motion graphics, such as animated titles, lower thirds, kinetic type, animated charts, logo stings, 3D text or particles | An `.rmate` file, which Rendermate's own engine draws | `rendermate-documents` |
-| Render, preview or share a Remotion, HyperFrames or Blender project the user already has | Upload its folder, then `create_preview`, `create_link` or `create_export` on its main file | `rendermate-sharing` |
-| Make or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file` | `rendermate-documents` |
+| Make, edit or inspect a Blender (`.blend`) scene | `edit_blender_file` (omit `code` to inspect, pass `code` to run Python) | this skill |
+| Render, preview or share a Remotion, HyperFrames or Blender project the user already has | Upload its folder once, then `create_preview`, `create_link` or `create_export` on its main file | `rendermate-sharing` |
+| Make, check or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file`, `inspect_rmate_file` | `rendermate-documents` |
 | Generate a shot, b-roll, an image, a voice-over or music for a video (where your tools have a model for it, and only when the user asks for it generated) | The model's tool, then put what it makes in an `.rmate` file | `rendermate-generation` |
 | See what a video file looks like, or keep a still of it | `get_file_frames` (`save_as` keeps it as a file) | `rendermate-documents` |
 | See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
@@ -119,11 +120,10 @@ when they want a file.
   `after` to get the next page, or as `before` for `list_versions`. Stop paging once you have
   what you need.
 - **Times** are RFC 3339 strings, such as `2026-12-31T17:00:00Z`.
-- **Versions and aliases.** Tools that read a versioned file (a text file or a `.blend` scene)
-  take either `version` (a number) or `alias` (a name), never both. With neither, they use
-  `latest`. For a `.blend` scene, inspect_file and frames with `quality` read only the newest
-  version. They, and every other render of a `.blend`, show its active scene unless you pass
-  another's name as `scene`.
+- **Versions and aliases.** Tools that read a versioned file take either `version` (a number) or
+  `alias` (a name), never both. With neither, they use `latest`. For a `.blend` scene,
+  `edit_blender_file` and frames with `quality` read only the newest version. They, and every
+  other render of a `.blend`, show its active scene unless you pass another's name as `scene`.
 - **Expiring URLs.** Rendermate signs download URLs, frame images, preview pages and playback
   playlists, and they expire. Give them to the user to open soon, and fetch a fresh one rather than reusing an old
   one. To share a video for good, make a link. Its `url` doesn't expire unless you set
@@ -199,8 +199,9 @@ name what may stop working.
 - `revoke_link`: the page, embed and HLS stream stop working for everyone, for good.
 - `delete_alias`: links that follow the alias stop playing.
 - `sync_files` with `delete_missing: true`: deletes files under the prefix that aren't listed.
-- Any upload, import, generation, export, transcode or saved frame with `overwrite`: the file
-  that was at the path is replaced.
+- `move_file` with `overwrite: true`: replaces the destination file and discards its earlier
+  history. (By contrast, `upload_file`, `import_file`, `create_export`, `create_transcode` and
+  generations with `overwrite: true` save a new version and keep earlier versions in history.)
 
 You can undo a `move_file` by moving the file back. `.rmate` files keep the old path after a rename.
 Their committed versions keep playing, but the next edit fails with `file.media_not_found`
@@ -227,7 +228,7 @@ as below. For a code not listed here, the page at `doc_url` explains it.
 | `file.version_conflict` | Someone committed a new version after your `base_version` | Read the file again and redo the edit (see `rendermate-documents`). |
 | `balance.empty` | The organization's balance is empty, so frames, filmstrips, playback, generations, cloud recorders, upload tokens, uploads of new files and imports can't start, and an export that needs a new render fails with this error | Don't retry, and don't try another rendering tool in its place. Give the user `billing_url` from `get_balance`, where an organization admin adds funds on the dashboard's **billing** page. Carry on with edits, which are free. |
 | `billing.card_required` | The organization has no card on file, which generations need, and so do new files once it has added 10 GB | Don't retry. Give the user `billing_url` from `get_balance`, where an organization admin adds a card on the dashboard's **billing** page (adding funds saves one too). Carry on with work that neither generates nor stores new files. |
-| `file.name_taken` | The path is in use and `overwrite` wasn't set | Pick a new path, or ask before overwriting. |
+| `file.name_taken` | The path is in use and `overwrite` wasn't set | Pass `overwrite: true` to save a new version at that path (earlier versions stay in history), or pick a new path. |
 | `file.not_found`, `…not_found` | Nothing has that path or ID | List to find the right one. Don't guess. If you got the ID from another tool, and other calls with it work, don't retry. Tell the user which step failed. |
 
 After one corrected retry, explain the problem to the user instead of retrying again. When the
