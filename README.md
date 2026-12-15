@@ -17,7 +17,7 @@ Add this repository as a plugin marketplace, then install the plugin from it:
 
 The first time Claude uses a Rendermate tool, you sign in with your Rendermate account in the
 browser and connect it. To connect with an API key instead, see
-[Connect Claude Code](https://rendermate.com/docs/mcp/claude-code).
+[Connect your agent](https://rendermate.com/docs/setup).
 
 ## What's in this repository?
 

@@ -24,7 +24,7 @@ model.
 
 The first time the model uses it, you sign in with your Rendermate account and connect it to
 your workspace. The model can do only what you can do with your role in that workspace. In
-Claude Code, you can also connect with an API key, as [Connect Claude Code](https://rendermate.com/docs/mcp/claude-code)
+Claude Code, you can also connect with an API key, as [Connect your agent](https://rendermate.com/docs/setup)
 shows.
 
 ## What it sends and where
