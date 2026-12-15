@@ -154,7 +154,7 @@ import brand from "brand/Brand-Bold.ttf" with {family: "Brand", weight: "700", s
 import inter from "host://font/inter" with {family: "Inter", weight: "700", style: "normal"};
 ```
 
-Import `"host://font/<slug>"` with `family`, `weight` and `style`. One variable font import covers its full `wght` range: set numeric `fontWeight: 700` rather than `"bold"`. The import's `weight` applies when the text style omits `fontWeight`. Google Fonts' Inter v4.001 supports `fontVariations: {opsz: 32}` (range 14–32). Upload a matching `.ttf` or `.otf` for other axes or static weights.
+A font import, built-in (`"host://font/<slug>"`) or a workspace `.ttf`, `.otf`, `.woff` or `.woff2` file, must give all three `with` fields as strings, or it fails with `jsx.import` ("an import of a font gives its `family`"). `family` is the family name the face is registered under, which SVG `fontFamily` names. `weight` is a whole number from 1 to 1000 (400 regular, 700 bold), the weight text asks for when its style gives no `fontWeight`. `style` is `"normal"`, `"italic"` or `"oblique"`. One variable font import covers its full `wght` range: set numeric `fontWeight: 700` rather than `"bold"`. The import's `weight` applies when the text style omits `fontWeight`. Google Fonts' Inter v4.001 supports `fontVariations: {opsz: 32}` (range 14–32). Upload a matching `.ttf` or `.otf` for other axes or static weights.
 
 | Slug | Family | Weight | `fontVariations` axes |
 | --- | --- | --- | --- |

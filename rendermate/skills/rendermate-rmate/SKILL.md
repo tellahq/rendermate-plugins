@@ -37,7 +37,10 @@ has the rest.
 
 1. **Get the media files in.** Every file a `.rmate` composition shows or plays must be in the
    workspace first (see the `rendermate-files` skill). A `.rmate` file imports it by its path,
-   `import intro from "launch/intro.mp4";`, and imports built-in fonts from `"host://font/<slug>"`.
+   `import intro from "launch/intro.mp4";`. A font import always gives its family, weight and style:
+   `import inter from "host://font/inter" with {family: "Inter", weight: "700", style: "normal"};`
+   for a built-in font, or the font file's path, such as `"fonts/Brand-Bold.ttf"`, for an uploaded
+   one (the format reference's Writing each kind of node says what each field means).
    A `.rmate` file can import another `.rmate` file as a component with arguments: see the format
    reference's Templates. A Blender, Remotion or HyperFrames project the user already has renders
    directly: upload its files to a folder and preview, link or export its main file (see the
