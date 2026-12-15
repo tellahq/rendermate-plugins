@@ -2,7 +2,7 @@
   "name": "rendermate",
   "displayName": "Rendermate",
   "version": "1.0.0",
-  "description": "Make, edit, host and share videos with Rendermate. With this plugin, Claude puts files in a workspace, edits videos as versioned documents, checks frames, shares links and embeds, exports MP4 and M4A files and transcribes recordings.",
+  "description": "Make, edit, host and share videos with Rendermate. With this plugin, Claude puts files in a workspace, edits videos as versioned .rmate files, checks frames, shares links and embeds, exports MP4 and M4A files and transcribes recordings.",
   "author": {
     "name": "Rendermate",
     "email": "support@rendermate.com",

@@ -46,15 +46,15 @@ Everything lives in one **workspace**:
 | Have the user pick files | `choose_files` | `rendermate-files` |
 | Find a file by name anywhere in the workspace | `search_files` | `rendermate-files` |
 | Browse a folder or inspect a file | `list_files`, `get_file` | `rendermate-files` |
-| Make a video, such as a launch video, promo, ad or explainer, even with no media yet | An `.rmate` file: `upload_file`, then `edit_file` | `rendermate-documents` |
-| Make motion graphics, such as animated titles, lower thirds, kinetic type, animated charts, logo stings, 3D text or particles | An `.rmate` file, which Rendermate's own engine draws | `rendermate-documents` |
+| Make a video, such as a launch video, promo, ad or explainer, even with no media yet | An `.rmate` file: `upload_file`, then `edit_file` | `rendermate-rmate` |
+| Make motion graphics, such as animated titles, lower thirds, kinetic type, animated charts, logo stings, 3D text or particles | An `.rmate` file, which Rendermate's own engine draws | `rendermate-rmate` |
 | Make, edit or inspect a Blender (`.blend`) scene | `edit_blender_file` (omit `code` to inspect, pass `code` to run Python) | this skill |
 | Render, preview or share a Remotion, HyperFrames or Blender project the user already has | Upload its folder once, then `create_preview`, `create_link` or `create_export` on its main file | `rendermate-sharing` |
-| Make, check or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file`, `inspect_rmate_file` | `rendermate-documents` |
+| Make, check or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file`, `inspect_rmate_file` | `rendermate-rmate` |
 | Generate a shot, b-roll, an image, a voice-over or music for a video (where your tools have a model for it, and only when the user asks for it generated) | The model's tool, then put what it makes in an `.rmate` file | `rendermate-generation` |
-| See what a video file looks like, or keep a still of it | `get_file_frames` (`save_as` keeps it as a file) | `rendermate-documents` |
-| See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-documents` |
-| Try a variant without touching the original | `fork_file` | `rendermate-documents` |
+| See what a video file looks like, or keep a still of it | `get_file_frames` (`save_as` keeps it as a file) | `rendermate-rmate` |
+| See what a `.rmate` version looks like | `get_frame`, or `get_filmstrip` for many moments in one image | `rendermate-rmate` |
+| Try a variant without touching the original | `fork_file` | `rendermate-rmate` |
 | Watch the video while you make or edit it (the default) | `create_preview` | `rendermate-sharing` |
 | Share or embed a finished video | `create_link` (and `set_alias`) | `rendermate-sharing` |
 | Download or upload a file, or send it as one (only when they ask) | `create_export`, then `get_export` | `rendermate-sharing` |
@@ -225,7 +225,7 @@ as below. For a code not listed here, the page at `doc_url` explains it.
 | `internal` | Something failed on Rendermate's side | Retry once. If it fails again, tell the user which step failed, with its `request_id`, and carry on with what works. |
 | `invalid_request` | An argument is wrong | Read the message, fix the argument and try once more. |
 | `rate_limited` | The workspace made 1,000 calls in the last minute, a limit every agent, key and sign-in in it shares. The call didn't run, so nothing changed and its arguments weren't checked | Wait `retry_after` seconds, then make the same call again. This doesn't count toward the one retry below. Make calls one after another rather than many in parallel. |
-| `file.version_conflict` | Someone committed a new version after your `base_version` | Read the file again and redo the edit (see `rendermate-documents`). |
+| `file.version_conflict` | Someone committed a new version after your `base_version` | Read the file again and redo the edit (see `rendermate-rmate`). |
 | `balance.empty` | The organization's balance is empty, so frames, filmstrips, playback, generations, cloud recorders, upload tokens, uploads of new files and imports can't start, and an export that needs a new render fails with this error | Don't retry, and don't try another rendering tool in its place. Give the user `billing_url` from `get_balance`, where an organization admin adds funds on the dashboard's **billing** page. Carry on with edits, which are free. |
 | `billing.card_required` | The organization has no card on file, which generations need, and so do new files once it has added 10 GB | Don't retry. Give the user `billing_url` from `get_balance`, where an organization admin adds a card on the dashboard's **billing** page (adding funds saves one too). Carry on with work that neither generates nor stores new files. |
 | `file.name_taken` | The path is in use and `overwrite` wasn't set | Pass `overwrite: true` to save a new version at that path (earlier versions stay in history), or pick a new path. |

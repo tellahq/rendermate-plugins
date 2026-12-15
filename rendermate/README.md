@@ -46,7 +46,7 @@ generation.
 | --- | --- |
 | `rendermate` | The workspace, which tool fits which goal, errors, long-running calls and the balance |
 | `rendermate-files` | Importing, uploading, listing, moving and deleting files |
-| `rendermate-documents` | Making and editing `.rmate` videos, versions, aliases and forks |
+| `rendermate-rmate` | Making and editing `.rmate` videos, versions, aliases and forks |
 | `rendermate-sharing` | Previews, links, embeds, HLS streams and exports |
 | `rendermate-transcription` | Transcripts with word timings and speakers |
 | `rendermate-generation` | In ChatGPT and Codex: video, voice-overs, sound effects, music, dubbing and cutouts |

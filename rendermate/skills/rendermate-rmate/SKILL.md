@@ -1,5 +1,5 @@
 ---
-name: rendermate-documents
+name: rendermate-rmate
 description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as TSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_rmate_file, get_frame, get_filmstrip, get_file_frames, create_export and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, or motion graphics, such as animated titles, lower thirds, kinetic type, animated charts, logo stings, 3D text or particles, cut, trim, reorder or arrange clips, change their speed, crop, grade or key them, add titles, captions, images, music, sound effects or transitions, mix sound, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
 ---
 

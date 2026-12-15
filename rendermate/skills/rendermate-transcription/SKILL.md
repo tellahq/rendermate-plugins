@@ -65,7 +65,7 @@ recording's folder.
   the last word's `end_ms`.
 - **Cutting by what was said**: find the words to keep, and use their `start_ms` and `end_ms`
   for the clip's `sourceIn` and duration in a document, divided by 1000, since a document's
-  times are seconds (see the `rendermate-documents` skill). Leave 100 to 200 ms around each cut
+  times are seconds (see the `rendermate-rmate` skill). Leave 100 to 200 ms around each cut
   so the cut doesn't clip words.
 - Report what the transcript says. Where it's unclear, say so. Don't fill gaps or fix words you
   can't hear.
