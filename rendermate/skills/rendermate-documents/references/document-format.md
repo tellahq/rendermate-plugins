@@ -89,7 +89,6 @@ import inter from "host://font/inter" with {family: "Inter", weight: "700", styl
 
 export default (
   <timeline
-    schemaVersion={28}
     canvas={{width: 3840, height: 2160, frameRate: 30, duration: 10, colorSpace: "srgb", alphaMode: "premultiplied"}}
   >
     <fill id="background" paint={{style: "fill", source: {type: "solid", color: "#10233f"}}} />
@@ -97,7 +96,7 @@ export default (
 );
 ```
 
-- **Keep `schemaVersion`** at the value in the document you read. Start a new document with `schemaVersion={28}`. Rendermate saves a higher version automatically when a feature such as an inline shader requires it. Set every `canvas` field, even for audio alone.
+- **Canvas:** set every `canvas` field, even for audio alone.
 - **Size:** `canvas.width` and `canvas.height` are the video's size. An export renders at that size,
   and a link streams every quality up to it, at most 4K. 4K is the default: 3840×2160, 2160×3840 for
   vertical video or 2160×2160 for square. Choose another size when the video calls for one, such as
