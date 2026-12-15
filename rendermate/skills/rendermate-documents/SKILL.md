@@ -70,10 +70,15 @@ has the rest.
 To start a new video, call `upload_file` with a `path` ending in `.rmate` (such as
 `launch/Q3 update.rmate`; no other file may have it), an optional one- or two-sentence `description`
 of at most 300 characters (Slack, X and iMessage show it when someone shares a link to the video)
-and, when you have it, the whole composition as `content`. Without `content`, the composition starts
+and, when you have it, the whole composition as `content`. Without `content` or a file hash, it starts
 empty: 10 seconds of 3840×2160 (4K) at 30 fps. Read it, then fill it in with an edit, setting the
 canvas to another shape first if the video needs one, such as 2160×3840 for vertical video. Later,
 you can change the description or path with `update_file` (without making a new version).
+
+For a large `.rmate` or other UTF-8 file on disk (up to 64 MiB), pass `path`, `sha256` (lowercase
+hex) and `size` in bytes instead of `content`. If `upload_file` returns `upload_required`, follow
+`next_step`: PUT the file to `upload.url` with every header in `upload.headers`, then call
+`upload_file` again with the same `path`, `sha256` and `size`. Wait for `recorded` before using it.
 
 ### An example edit
 

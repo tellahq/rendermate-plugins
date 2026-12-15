@@ -97,17 +97,20 @@ Docs, Sheets and Slides aren't files you can import. Ask the user to download on
 ## Upload a file you have locally
 
 For text files (including `.rmate`, JSON, TypeScript, Markdown), you can pass `content` directly to
-`upload_file` with `path`. For binary files or files on disk:
+`upload_file` with `path`. For binary files or large UTF-8 files on disk (including `.rmate`,
+up to 64 MiB for text), use `sha256` and `size` instead:
 
 1. Compute the file's SHA-256 (lowercase hex) and size in bytes, for example
    `sha256sum intro.mp4` and `stat -c%s intro.mp4` (`shasum -a 256` and `stat -f%z` on macOS).
-2. Call `upload_file` with `path`, `sha256` and `size`. It returns a `status`:
+2. Call `upload_file` with `path`, `sha256` and `size`. It returns a `status` and, when the
+   upload needs more work, `next_step`:
    - `recorded`: the workspace already had the content. Done.
    - `upload_required`: send the file with exactly the `upload.method`, `upload.url` and every
      header in `upload.headers`, for example
      `curl -X PUT --data-binary @intro.mp4 -H 'content-length: …' -H 'content-type: …' -H 'x-amz-checksum-sha256: …' '<url>'`.
-     Then call `upload_file` again with the same arguments to finish the upload.
-   - `multipart_upload_required` (files over 100 MiB): split the file into parts of
+     The PUT only stages the bytes. Call `upload_file` again with the same `path`, `sha256` and
+     `size` to save the file. Wait for `recorded` before using it.
+   - `multipart_upload_required` (binary files over 100 MiB): split the file into parts of
      `multipart.part_size` bytes (the last part is the rest), PUT part *n* to `multipart.parts[n-1].url`
      with its headers, and keep the `ETag` response header of each PUT. Then call `upload_file`
      again with the same arguments plus
@@ -145,7 +148,9 @@ the user asked for an exact mirror, and first say what it deletes.
 one built with `@rendermate/recorder`. Pass a `prefix` the uploads must start with (such as
 `recordings/<user id>/`), and optionally `max_size` and `expires_in`, from 60 to 86400 seconds
 (default 900, 15 minutes). The page sends the token as `Authorization: Bearer <token>` to
-`PUT https://api.rendermate.com/v1/files/{path}`. An upload with the token can't replace an existing file.
+`PUT https://api.rendermate.com/v1/files/{path}`. The token can create binary and UTF-8 text
+files (such as `.vtt`, `.srt` or `.json`) within its prefix and byte limit. It can't upload
+`.rmate` compositions or replace existing files.
 Hand the token to the page's code, never to an end user in chat.
 
 ## Find, read and organize
