@@ -105,6 +105,11 @@ object's fields in the order `get_file` printed them, and keep the quotes as the
 like `duration: 3` occurs in many nodes, so anchor it on the node's `id`. The video's length is in
 `canvas={{…duration: 10…}}`, which has no `id`. Anchor it on its own line inside `canvas`.
 
+An `.rmate` file is stored as what it draws, so it keeps no comments, and `get_file` prints it in
+its own layout. An edit that only adds or changes comments, spacing or formatting saves no new
+version: `edit_file` answers with the version you had and an `edit.unchanged` warning. Put notes
+in the edit's `message` or the file's `description` instead.
+
 When you lengthen or shorten the video, check the nodes that should change with it. If a node
 should last the whole video, move its `common.duration` too. If an animation should run across the
 whole video, move its last keyframe's time.
@@ -135,6 +140,12 @@ whole video, move its last keyframe's time.
   and `version`. `latest` is built in and always the newest. Links that follow an alias play whatever
   it points at, so when you move `approved`, every link that follows it plays the new version (see
   `rendermate-sharing`).
+- **Imports follow the newest version.** A file imported without `@N`, such as
+  `import cg from "renders/fish_cg.webm";`, follows its newest version: saving a new version of it
+  (an upload, import or export with `overwrite: true`, or an edit) saves a new version of every
+  `.rmate` file that imports it, with the message ``Updated `renders/fish_cg.webm` ``, so the
+  video picks up the new render without an edit. An alias (`@approved`) follows that alias; a
+  version number (`@3`) stays put. Write `@N` when a version must not change.
 - **Forks**: `fork_file` copies a text file's versions `1..=N` (a `.blend` scene's chosen version
   becomes the fork's version 1) into a new file with its own history, for a
   variant (a vertical cut, a shorter version) or a new video from a template. The original doesn't
@@ -151,11 +162,15 @@ whole video, move its last keyframe's time.
   which draws each node's box and path over the frame, the finding's in red.
 - By default `inspect_rmate_file` checks every 0.25 seconds and each node's first and last frame. Pass
   `time` for one moment, which also lists every node drawn then, back to front, with its box, or
-  `start`, `end` and `interval` for a stretch, and `node` for one node and those under it. Add
-  `audio.loudness` to `checks` to measure the mixed sound. Pass `content` to check TSX you haven't
+  `start`, `end` and `interval` for a stretch, and `node` for one node and those under it.
+  `checks` replaces the default list (`layout`, `scene3d`, `audio.structural`, `limits`), so
+  to also measure the mixed sound pass all five, `["layout", "scene3d", "audio.structural",
+  "limits", "audio.loudness"]`: `["audio.loudness"]` alone checks no text, frames or nodes.
+  Pass `content` to check TSX you haven't
   saved. If it returns `status` `pending`, call it again right away with the same arguments.
 - `upload_file` and `edit_file` list `warnings` for an `.rmate` file: what the renderer draws
-  with less of than the file asks for, such as a capped blur or echo. Change the file if the
+  with less of than the file asks for, such as a capped blur or echo, and keyframes that fall
+  outside their node's window and never play (`timing.keys_unreachable`). Change the file if the
   difference matters to the user.
 - Pick the frame tool by what you're looking at: `get_file_frames` for an uploaded video file
   (such as a clip before you edit it), `get_frame` for one moment of an `.rmate` file,

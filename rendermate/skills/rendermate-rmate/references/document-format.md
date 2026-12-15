@@ -210,8 +210,12 @@ A video or image. A video is silent without `audio`:
 <media id="clip" common={{start: 0, duration: 4}} assetId="intro" destination={{x: 0, y: 0, width: 3840, height: 2160}} fit="cover" sampling={{filter: "linear", mipmap: "linear"}} sourceIn={1} audio={{assetId: "intro"}} />
 ```
 
-A group, whose children's times are on the same clock as the group's, not counted from its
-`start`, so this circle shows from 1 to 3 seconds:
+A group starts no clock. Its children's `start` is on the composition's clock, like the group's
+own, not counted from the group's `start`, so this circle shows from 1 to 3 seconds; a child
+without `start` begins at the composition's 0, and its `Doc.keys` count from there. The group's
+own `common` keys count from the group's `start`, like every node's. Keys that fall outside a
+node's window never play, and `upload_file`, `edit_file` and `inspect_rmate_file` warn with
+`timing.keys_unreachable`:
 
 ```tsx
 <group id="cards" common={{start: 1, duration: 3, opacity: 0.9}}><shape id="pip" common={{start: 1, duration: 2}} geometry={{type: "circle", center: {x: 200, y: 200}, radius: 40}} paint={{style: "fill", source: {type: "solid", color: "#ffffff"}}} /></group>
@@ -353,6 +357,30 @@ Outside a `repeat`, `.map` writes one node per item:
 
 Constants and `.map` expand when saved; loops, `let` and imports are rejected. Add batches of
 nodes to a big document by replacing `  </timeline>`.
+
+Per-frame data, such as a tracker's output, plays as `Doc.samples({start, interval, timeDomain,
+values})`: one value every `interval` seconds from `start`, interpolated linearly, holding the
+first before and the last after. A corner pin is `common.transform.projective`: it warps the
+`source` rectangle of the node's own space onto four `destination` corners, top-left, top-right,
+bottom-right, then bottom-left, each `x` and `y` a number, `Doc.keys` or `Doc.samples`. To pin a
+graphic to a tracked plane, give each of the 8 corner coordinates its own `Doc.samples` with the
+same `start` and `interval`, generated from the track by a script, and put the graphic under a
+`group` that carries the pin. `timeDomain: "timeline"` keeps the samples on the canvas clock
+however the group is timed:
+
+```tsx
+export default (
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 24, duration: 0.125, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+    <group id="board" common={{start: 0, duration: 0.125, transform: {projective: {source: {x: 0, y: 0, width: 800, height: 450}, destination: [
+      {x: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [612, 615, 619]}), y: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [300, 302, 305]})},
+      {x: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [1390, 1394, 1399]}), y: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [280, 281, 283]})},
+      {x: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [1420, 1425, 1431]}), y: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [760, 763, 767]})},
+      {x: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [590, 593, 596]}), y: Doc.samples({start: 0, interval: 1 / 24, timeDomain: "timeline", values: [740, 742, 745]})}]}}}}>
+      <shape id="screen" geometry={{type: "rect", rect: {x: 0, y: 0, width: 800, height: 450}}} paint={{style: "fill", source: {type: "solid", color: "#2f6fed"}}} />
+    </group>
+  </timeline>
+);
+```
 
 ## Key gotchas
 
