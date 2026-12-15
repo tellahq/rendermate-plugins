@@ -161,8 +161,9 @@ whole video, move its last keyframe's time.
   the same version again is free.
 - `get_filmstrip` returns many moments of a version in one image: up to 16 spread evenly over
   the whole version by default, the last near its end, or the moments from `start` to `end` every `interval` seconds, at most 24.
-  The organization pays for it as one render, by how long the render takes. For small text or
-  detail, look at one moment with `get_frame`.
+  The organization pays for it as one render, by how long the render takes. Set `tile_width`
+  from 160 to 640 pixels (default 320). Height follows the video's aspect ratio. For small text
+  or detail, raise `tile_width` to 640 first, then use `get_frame` for one moment at full size if needed.
 - Look for what the user cares about: is the right clip on screen, is the text readable and
   inside the frame, does the cut land where they asked.
 - Once the first version is ready, and after each edit they should see, give the user the preview
