@@ -1,6 +1,6 @@
 ---
 name: rendermate-documents
-description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as TSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_file, get_frame, get_filmstrip, get_file_frames, create_export and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, cut, trim, reorder or arrange clips, add titles, images, music or transitions, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
+description: Covers making and editing `.rmate` video compositions and versioned text files in Rendermate (written as TSX for `.rmate`, versioned like git), with upload_file, get_file, edit_file, update_file, list_files, list_versions, fork_file, set_alias, get_rmate_reference, inspect_file, get_frame, get_filmstrip, get_file_frames, create_export and delete_file. Use when the user wants to make or create a video of any kind, such as a launch video, promo, ad or explainer, even with no media yet, or motion graphics, such as animated titles, lower thirds, kinetic type, animated charts, logo stings, 3D text or particles, cut, trim, reorder or arrange clips, change their speed, crop, grade or key them, add titles, captions, images, music, sound effects or transitions, mix sound, change an existing Rendermate video or text file, try a variant, roll back, or check what a version looks like.
 ---
 
 # Editing `.rmate` videos and versioned text files
@@ -13,7 +13,16 @@ Every version stays until someone deletes the file. You can read, preview, share
 
 To make a video, write a `.rmate` file, even when the workspace has no media: text, shapes,
 gradients, fonts and animation make a whole video on their own, and the user's clips, images and
-music go in as they arrive. Where your tools include a video model (the `rendermate-generation`
+music go in as they arrive. One file holds the whole edit: clips trimmed and cut on a timeline,
+sequences with transitions, speed ramps, reverse and freeze frames, crops and picture-in-picture,
+colour curves and LUTs, green-screen keying, captions, and a sound mix with fades, EQ,
+compression and ducking. Write new motion graphics as a `.rmate` file too: it composites layers
+with keyframes, masks, track mattes, adjustment layers, nested compositions and expressions, from
+its own primitives: text animated letter by letter or word by word, numbers that count, inline SVG whose
+attributes and text animate, lines and icons that draw on, glow, blur and motion blur, masks,
+warps, particles, extruded 3D text and models with lights and a camera, springs, expressions and
+custom shaders. A `lottie` node plays a Lottie file the user already has. The format reference's "What `.rmate`
+does" section maps each of these to what to write, and "Motion graphics" shows examples. Where your tools include a video model (the `rendermate-generation`
 skill), generate footage only when the user asks for a generated shot, then place the clip in the `.rmate` file. When
 generated shots would help, make the video first and offer them.
 

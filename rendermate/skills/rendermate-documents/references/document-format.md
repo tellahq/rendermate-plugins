@@ -8,6 +8,57 @@ effects, `Doc.*` / `Doc.exp.*` helpers or nested types (with direct helper types
 name). Full guides live at
 [rendermate.com/docs/documents](https://rendermate.com/docs/documents).
 
+## What `.rmate` does
+
+An `.rmate` file is a whole edit and its motion graphics in one: clips cut and trimmed on a
+timeline, transitions, speed changes, colour, keying and a sound mix, and around them layers
+composited with keyframes, masks, track mattes, effects, adjustment layers, nested compositions and
+expressions, for titles, text animation, charts, particles and 3D. Rendermate's GPU renderer draws all of it from the
+TSX, with no HTML, React or other project, and the preview plays each version at once. Each row
+names what to write and what to pass to `get_rmate_reference` for its fields.
+[Motion graphics](#motion-graphics) below shows how to write the motion graphics rows.
+
+### For editing and sound
+
+| To | Write |
+| --- | --- |
+| Place, trim and cut clips | a `media` node per clip: `common.start` and `common.duration` place it on the timeline, `sourceIn` is its in point |
+| Play clips back to back with crossfades, wipes or shader transitions | a `sequence` of `media` or `composition` children, with `transitions` |
+| Speed up, slow down, reverse, freeze a frame or ramp the speed | `playbackRate` (negative plays backwards, 0 freezes), or a `sourceTime` curve for ramps; `retime: "blend"` or `"pixelMotion"` smooths slow motion |
+| Crop, reframe, zoom, picture-in-picture and split screens | `sourceRect`, `destination`, `fit` and `align` on `media`, and keyframed `common.transform` |
+| Nest an edit, or reuse a template with different text and media | a `composition` node with `props`, and `repeat` for one copy per item |
+| Grade or correct colour | `curves`, `lut` and `colorMatrix` effects, on a clip or on an adjustment layer (`common.adjustment`) over everything below it |
+| Key out a green screen or cut a person out | `screenKey`, `refineMatte`, `snapMatteEdges` and `matteChoker` effects, or `media`'s `matte` with a cut-out of the clip |
+| Blend, mask and track-matte clips | `common.blendMode`, `common.masks`, and the `mask` effect with another node as the matte |
+| Time things to chapters, beats or cues | `markers` on a node or composition, and `common.bind` to start, end or key a node at a marker |
+| Captions timed to speech | a `text` per caption, timed from a transcript's word timings, with `animators` to highlight each word |
+| Music, voice-over and sound effects | `audio` nodes and `media`'s `audio`, with `gain` (keyframe it to fade), `pan` and `mute`; `pitch: "preserve"` keeps a voice's pitch at any speed |
+| EQ, compress, limit, add reverb or delay, duck music under a voice | `effects` on an `audio` node, a clip's `audio`, a `sequence` or a `composition` (`parametricEq`, `compressor` with `key`, `limiter`, `reverb`, …) |
+
+### For motion graphics
+
+| To make | Write |
+| --- | --- |
+| Text that types on, or rises, fades, blurs or turns in letter by letter, word by word or line by line | `animators` in a text's `content` (`unit: "grapheme"`, `"word"` or `"line"`, with `stagger`) |
+| A number that counts up, such as a stat or a chart label | a text whose `text` is `{type: "number", value: Doc.keys(…), decimals, prefix, suffix}` |
+| Vector illustrations, icons, logos and UI mockups whose shapes, colours, paths and text animate | inline `svg` markup between an `svg` node's tags, with `Doc.keys` or expressions in any attribute or text |
+| Lines, icons, logos and charts that draw themselves on | a stroked `shape` or `svg` with a `trimPath` effect (or `stroke-dashoffset` in `svg`) |
+| Bars, cards, pills and lower thirds | `shape` (`rect`, `roundedRect`, `circle`, `polystar`, `path`) with keyframed `transform`, or `svg` |
+| Charts from data: bars, lines, pies, axes and labels | a constant holding the data and a `.map` that writes each bar, point and label, with counting numbers and `trimPath` |
+| Glow, blur, drop shadows, motion blur and light streaks | `common.effects` (`glow`, `blur`, `dropShadow`, `motionBlur` and 46 more) and `common.motionBlur: {}` |
+| Reveals and video inside text | a `mask` effect, or `common.masks` with a keyframed shape |
+| Warps, puppet pins, liquify and echoes | `puppet`, `liquify`, `meshWarp`, `bezierWarp`, `reshape` and `echo` effects |
+| Sparks, confetti, snow, dust and bursts | a `particles` node |
+| Extruded, bevelled or chrome 3D text and shapes, 3D models, camera moves, depth of field, lights, shadows and reflections | `common.layer3d` (with `extrusion`), `camera`, `light` and `model` nodes |
+| Bouncy, springy or custom-curved motion | `Doc.bezier(…)` or a `{type: "spring", …}` easing in `Doc.keys` |
+| Motion driven by other values: follow a path, react to the music, wiggle | `Doc.exp.*` expressions (`pointOnPath`, `audioLevel`, `wiggle`, `valueAtTime`, …) |
+| Grids, rows and staggered copies | `repeat` with `count` or `.map`, and `stagger` |
+| Backgrounds and looks no node draws | your own SkSL or WGSL shader (`Doc.sksl`) as a paint or a `runtimeShader` effect |
+| A Lottie file the user already has | a `lottie` node; write new animation with the primitives above |
+
+A HyperFrames or Remotion project renders in Rendermate too, but only when the user already has
+one. For new motion graphics, write the `.rmate` file.
+
 ## Looking up primitives & TypeScript typechecking
 
 | Need | Call |
@@ -168,11 +219,81 @@ ducking), `parametricEq`, `shelfEq`, `filter`, `reverb`, `delay`, `chorus` and `
 They run in the order they're written, before `gain` and `pan`. `get_rmate_reference` with
 `name: "audio_effects"` shows loudness, limiting and ducking chains.
 
+## Motion graphics
+
+Each of these is one node, valid as written. `get_rmate_reference` with the node's tag or the
+effect's name lists every field, and [rendermate.com/docs/documents](https://rendermate.com/docs/documents)
+has longer recipes, such as captions timed to speech, chrome text and shaders.
+
+Text that types on letter by letter. `animators` play their keyframes on each unit, delayed by its
+place times `stagger`; `unit: "word"` or `"line"` animates words or lines, and an animator can also
+`translate`, `scale`, `rotation`, `blur` and `fillColor` each unit:
+
+```tsx
+<text id="name" common={{start: 0, duration: 6}} content={{type: "paragraph", text: "Dana Reyes", position: {x: 120, y: 820}, width: 1200, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}, animators: [{unit: "grapheme", stagger: 0.06, opacity: Doc.keys([0, 0, "hold"], [0.01, 1])}]}} />
+```
+
+Words that rise into place out of a blur, one after another, on a curve of your own:
+
+```tsx
+<text id="rise" common={{start: 0, duration: 6}} content={{type: "paragraph", text: "Plan. Build. Ship.", position: {x: 0, y: 200}, width: 1920, align: "center", style: {fontId: "inter", fontSize: 140, color: "#ffffff"}, animators: [{unit: "word", stagger: 0.25, opacity: Doc.keys([0, 0], [0.2, 1]), translate: {x: 0, y: Doc.keys([0, 80, Doc.bezier(0.2, 0.8, 0.2, 1)], [0.5, 0])}, blur: {x: Doc.keys([0, 20], [0.3, 0]), y: 0}}]}} />
+```
+
+A number that counts up to $7.9M:
+
+```tsx
+<text id="revenue" common={{start: 0, duration: 6}} content={{type: "paragraph", text: {type: "number", value: Doc.keys([0, 0, "easeOutCubic"], [1.5, 7.9]), decimals: 1, prefix: "$", suffix: "M"}, position: {x: 1400, y: 500}, width: 400, align: "right", style: {fontId: "inter", fontSize: 96, color: "#ffd84d"}}} />
+```
+
+A line that draws itself on. `trimPath` keeps the part of each stroked path from `start` to `end`,
+so the same effect draws on an icon, a logo outline or a chart's line:
+
+```tsx
+<shape id="tick" common={{start: 0, duration: 6, effects: [{id: "draw", effect: {type: "trimPath", start: 0, end: Doc.keys([0, 0, "easeInOutCubic"], [1, 1])}}]}} geometry={{type: "path", path: "M300 600 L380 680 L540 500", fillType: "winding"}} paint={{style: "stroke", strokeWidth: 16, strokeCap: "round", strokeJoin: "round", source: {type: "solid", color: "#3ddc97"}}} />
+```
+
+A dot that springs in, glows, and blurs as it moves:
+
+```tsx
+<shape id="pop" common={{start: 0, duration: 6, origin: {x: 960, y: 640}, transform: {scaleX: Doc.keys([0, 0, {type: "spring", stiffness: 180, damping: 12, mass: 1, initialVelocity: 0}], [0.8, 1]), scaleY: Doc.keys([0, 0, {type: "spring", stiffness: 180, damping: 12, mass: 1, initialVelocity: 0}], [0.8, 1])}, effects: [{id: "glow", effect: {type: "glow", threshold: 0.1, softness: 0.6, radius: 30, intensity: 1.2}}], motionBlur: {}}} geometry={{type: "circle", center: {x: 960, y: 640}, radius: 60}} paint={{style: "fill", source: {type: "solid", color: "#ff6b4a"}}} />
+```
+
+A burst of 500 sparks that shrink as they fall. `Doc.keys("life", …)` runs over each particle's
+life, from 0 at its birth to 1 at its end:
+
+```tsx
+<particles id="sparks" common={{start: 0, duration: 5}} seed={7} maxParticles={1500} stepsPerSecond={60} emitter={{shape: {type: "point"}, position: {x: 960, y: 520}, rate: 0, bursts: [{id: "pop", at: 0.3, count: 500}], velocity: {speed: 750, speedRandom: 0.7, direction: 270, spread: 360}, longevity: 1.8, longevityRandom: 0.4}} particle={{kind: {type: "shape", shape: "softCircle"}, size: 30 * Doc.keys("life", [0, 1], [1, 0]), sizeRandom: 0.5, color: "#ffd84d"}} physics={{gravity: 650, drag: 1.4}} />
+```
+
+Solid 3D text, lit from the side and filmed by a camera, turning up into place. A node with
+`common.layer3d` joins the 3D scene, where `extrusion` gives it depth, `light` nodes light it and
+it casts shadows; a `model` node adds a glTF or USD file to the same scene:
+
+```tsx
+<camera id="cam" common={{start: 0, duration: 3, transform: {z: -1500}}} zoom={1500} pointOfInterest={{x: 960, y: 540, z: 0}} />
+```
+
+```tsx
+<light id="key" common={{start: 0, duration: 3, transform: {translateX: 400, translateY: 0, z: -1000}}} lightType="point" intensity={1} castsShadows={true} />
+```
+
+```tsx
+<text id="solid" common={{start: 0, duration: 3, origin: {x: 960, y: 540}, layer3d: {castsShadows: "on", extrusion: {depth: 30, bevel: {style: "convex", depth: 4}}}, transform: {xRotation: Doc.deg(Doc.keys([0, 70, "easeOutCubic"], [1.5, 0]))}}} content={{type: "paragraph", text: "NOVA", position: {x: 360, y: 480}, width: 1200, align: "center", style: {fontId: "inter", fontSize: 220, color: "#d8dce4"}}} />
+```
+
+A wipe that reveals a node: `common.masks` cuts it to a shape whose keyframes move:
+
+```tsx
+<text id="wiped" common={{start: 0, duration: 4, masks: [{id: "wipe", geometry: {type: "rect", rect: {x: 0, y: 0, width: Doc.keys([0, 0, "easeOutCubic"], [1, 1920]), height: 1080}}}]}} content={{type: "paragraph", text: "Launch week", position: {x: 0, y: 460}, width: 1920, align: "center", style: {fontId: "inter", fontSize: 160, color: "#ffffff"}}} />
+```
+
 ## Animation and reuse
 
 Animate any number or color with `Doc.keys([seconds, value, easing?], …)`, timed from the node's
-start, with strictly increasing times. The easings are `linear`, `hold`, and `easeIn`, `easeOut`
-or `easeInOut` followed by `Sine`, `Quad`, `Cubic`, `Expo` or `Back`. Expressions use standard JS
+start, with strictly increasing times. The easings are `linear`, `hold`, `easeIn`, `easeOut` or
+`easeInOut` followed by `Sine`, `Quad`, `Cubic`, `Expo` or `Back`, a curve of your own with
+`Doc.bezier(x1, y1, x2, y2)`, and a spring, `{type: "spring", stiffness, damping, mass,
+initialVelocity}`. Expressions use standard JS
 operators, `Math.*`, and `Doc.exp.*` (`Doc.exp.time()`, `Doc.exp.canvas.width`, `Doc.exp.index()`,
 `Doc.exp.numLayers()`, `Doc.exp.clamp(…)`, `Doc.exp.mod(…)`, etc.). Before `export default`,
 declare named curves, function curves, constants and components:
