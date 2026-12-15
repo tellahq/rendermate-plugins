@@ -33,6 +33,9 @@ shader or nested type (`name: "types"` or `https://api.rendermate.com/rmate.d.ts
 `rmate.d.ts` for local `tsc --noEmit`). [The document format](https://rendermate.com/docs/documents)
 has the rest.
 
+To composite CG into real footage so it looks filmed by the same phone (grain, sharpening halos and
+compression matched to the plate), follow [matching a phone plate](references/plate-matching.md).
+
 ## The edit loop
 
 1. **Get the media files in.** Every file a `.rmate` composition shows or plays must be in the

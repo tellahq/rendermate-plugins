@@ -54,6 +54,7 @@ names what to write and what to pass to `get_rmate_reference` for its fields.
 | Motion driven by other values: follow a path, react to the music, wiggle | `Doc.exp.*` expressions (`pointOnPath`, `audioLevel`, `wiggle`, `valueAtTime`, …) |
 | Grids, rows and staggered copies | `repeat` with `count` or `.map`, and `stagger` |
 | Backgrounds and looks no node draws | your own SkSL or WGSL shader (`Doc.sksl`) as a paint or a `runtimeShader` effect |
+| CG over real footage that looks filmed by the same phone: grain, sharpening, compression | the `fx.addGrain` built-in and the shaders in [matching a phone plate](plate-matching.md) |
 | A Lottie file the user already has | a `lottie` node; write new animation with the primitives above |
 
 A HyperFrames or Remotion project renders in Rendermate too, but only when the user already has
