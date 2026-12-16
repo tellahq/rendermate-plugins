@@ -183,14 +183,18 @@ whole video, move its last keyframe's time.
   `rendermate-sharing`) for the user to watch. `get_frame` and `get_filmstrip` render; don't wrap a video file in a `.rmate`
   file just to see it.
 - `get_frame` takes `path`, `time` in seconds, and optionally `version` or `alias`,
-  `width`/`height` and `format`. It returns the image, which you can look at, and a signed `url`.
-  To use the frame as media, in a composition or as a model's input, pass `save_as` with a path
-  such as `stills/intro.png` to also save it as a workspace file. `get_file_frames` takes
-  `save_as` too, for a still of a video file.
+  `width`/`height` and `format`. It returns a signed `url` and shows the image inline if it fits.
+  Use the default JPEG for compact inline previews. Pass `format: "png"` to check pixels without
+  JPEG artifacts. PNG and WebP keep the alpha channel of an `.rmate` frame. JPEG has none.
+  To reuse the frame in a composition or as a model's input, pass `save_as` with a workspace path
+  such as `stills/intro.png`. If you omit `format`, `.png` selects PNG and `.webp` selects WebP.
+  `get_file_frames` takes `save_as` too, for a still of a video file.
 - The organization pays the first time you render a frame. Rendering the same frame of
   the same version again is free.
 - `get_filmstrip` returns many moments of a version in one image: up to 16 spread evenly over
-  the whole version by default, the last near its end, or the moments from `start` to `end` every `interval` seconds, at most 24.
+  the whole version by default, or up to 24 when you pass `interval` in seconds. It samples
+  `[start, end)` in whole frames: `start` is included and `end` is exclusive. Set `end` after
+  the last frame you want or omit it to use the version's end. Check `tiles` for the actual times.
   The organization pays for it as one render, by how long the render takes. Set `tile_width`
   from 160 to 640 pixels (default 320). Height follows the video's aspect ratio. For small text
   or detail, raise `tile_width` to 640 first, then use `get_frame` for one moment at full size if needed.
