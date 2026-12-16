@@ -1,6 +1,6 @@
 ---
 name: rendermate-blender
-description: Covers building, editing, checking and rendering Blender `.blend` scenes in Rendermate's cloud Blender, with edit_blender_file (inspecting, Python scripts, findings and render_estimate), get_frame and get_filmstrip with `quality`, create_export and get_export, import_file for Poly Haven and Sketchfab assets, and, where your tools have them, the models that fit CG into real footage, create_generation__rendermate__camera_solve, create_generation__google__tapnext_plus_plus, create_generation__bytedance__vda_metric_small, create_generation__meta__sam_2_1_small and create_generation__bytedance__rvm, with get_generation and `rendermate.load_track`. Use when the user wants to make, change, light, animate, check or render a 3D scene in Blender, put a 3D model or CG into real or phone footage so it looks filmed (camera tracking, match moving, shadow catchers, holdouts, VFX), or make a VFX breakdown. Not for 3D text or motion graphics a `.rmate` file draws (rendermate-rmate), or for previewing or sharing a Blender project the user already has without changing it (rendermate-sharing).
+description: Covers building, editing, checking and rendering Blender `.blend` scenes in Rendermate's cloud Blender, with edit_blender_file (inspecting, Python scripts, findings and render_estimate), background jobs that bake simulations or run long scripts with get_blender_job and cancel_blender_job, get_frame and get_filmstrip with `quality`, create_export and get_export, import_file for Poly Haven and Sketchfab assets, and, where your tools have them, the models that fit CG into real footage, create_generation__rendermate__camera_solve, create_generation__google__tapnext_plus_plus, create_generation__bytedance__vda_metric_small, create_generation__meta__sam_2_1_small and create_generation__bytedance__rvm, with get_generation and `rendermate.load_track`. Use when the user wants to make, change, light, animate, simulate (fluids, smoke, cloth, rigid bodies, particles), bake, check or render a 3D scene in Blender, put a 3D model or CG into real or phone footage so it looks filmed (camera tracking, match moving, shadow catchers, holdouts, VFX), or make a VFX breakdown. Not for 3D text or motion graphics a `.rmate` file draws (rendermate-rmate), or for previewing or sharing a Blender project the user already has without changing it (rendermate-sharing).
 ---
 
 # Blender scenes in Rendermate
@@ -21,11 +21,22 @@ For CG composited into real footage, read [compositing into footage](references/
 ## Scripts and sessions
 
 - A script has `bpy`, `D` (`bpy.data`), `C` (`bpy.context`) and `rendermate` already defined. Set `result` to return a value; `output` holds what it printed.
-- A call with `code` may take 2 minutes, counted from when Rendermate receives it, opening the scene included. A script still running then stops and changes nothing. Split long work, such as tracking and solving, into several calls.
+- A call with `code` may take 2 minutes, counted from when Rendermate receives it, opening the scene included. A script still running then stops and changes nothing. Split long work, such as tracking and solving, into several calls, or run it as a background job (below).
 - A script that fails changes nothing and returns its line and traceback: fix that line and send it again.
 - Calls within 2 minutes of each other reuse the open scene, so iterate in quick succession. An organization has at most 8 sessions open; past that a call fails with `blender.session_limit`, so call again after its `retry_after`.
 - When someone else may edit the scene, pass `base_version`: a stale one fails with `file.version_conflict`, so inspect again and redo the change on the newest version.
 - The session holds the folder's files that were recorded when the call began. A binary file whose `upload_file` hasn't answered `recorded` yet isn't there, and a script that opens it fails with `FileNotFoundError`.
+
+## Simulations and long work: background jobs
+
+An export refuses a scene whose simulations aren't baked (inspect lists them in `unbaked`), since its frames render on many GPUs at once. Bake them, and run any script longer than 2 minutes, as a background job:
+
+1. Set up the simulation with a normal call: a fluid domain and its flows, smoke, cloth, rigid bodies or particles, with `scene.frame_start` and `scene.frame_end` covering the shot.
+2. Call `edit_blender_file` with `code: "result = rendermate.bake()"` and `background: true`. It returns a `job` (`bjob_…`) at once. `rendermate.bake()` bakes every simulation of the active scene over its frame range; fluids write cache folders beside the `.blend`.
+3. Follow it with `get_blender_job` until it's `succeeded`, `failed` or `cancelled`; each check waits up to 45 seconds, so call again at once. While it runs, `progress` has a fluid's `frames` done of `total`, and `cost_usd` what it has cost so far. Another long script reports its own with `rendermate.progress(fraction, message)`.
+4. Once it `succeeded`, the scene is the `.blend`'s new `version`, and the files the script wrote in its folder (`saved_files`), such as the caches, are saved there, where frames and exports read them. Look at a `preview` frame mid-simulation, then export.
+
+A job may run 60 minutes; past that it fails with the file unchanged, so lower the domain's `resolution_max` or the frame range. Stop one with `cancel_blender_job`: the file stays as it was, and the time it ran is paid for. While a job runs, other edits of the file fail with `blender.job_running`: wait for it or cancel it. Bake again after changing a simulation, since its caches are of the scene as baked. A fluid's caches can be hundreds of megabytes, which the workspace stores.
 
 ## Paths and data that survive
 
