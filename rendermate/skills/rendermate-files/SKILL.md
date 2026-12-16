@@ -167,7 +167,8 @@ To upload a binary file that's still being written, such as a live recording, as
 1. Call it with `prefix` (the workspace folder, ending in `/`) and `files`: each file's `path`
    relative to the folder, `sha256` and `size`, up to 1000 files.
 2. The result lists the files the workspace already has in `recorded`. Upload each file in
-   `uploads` with its `upload` (or `multipart`), as above. A text file's PUT saves it.
+   `uploads` with its `upload` (or `multipart`), as above. Here a text file's PUT only sends its
+   bytes, as a binary file's does.
 3. Call `sync_files` again with the same files, adding `multipart` to files that had multipart
    uploads, until `uploads` is empty.
 
