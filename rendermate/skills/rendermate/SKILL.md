@@ -48,7 +48,7 @@ Everything lives in one **workspace**:
 | Browse a folder or inspect a file | `list_files`, `get_file` | `rendermate-files` |
 | Make a video, such as a launch video, promo, ad or explainer, even with no media yet | An `.rmate` file: `upload_file`, then `edit_file` | `rendermate-rmate` |
 | Make motion graphics, such as animated titles, lower thirds, kinetic type, animated charts, logo stings, 3D text or particles | An `.rmate` file, which Rendermate's own engine draws | `rendermate-rmate` |
-| Make, edit or inspect a Blender (`.blend`) scene | `edit_blender_file` (omit `code` to inspect, pass `code` to run Python) | this skill |
+| Make, edit, check or render a Blender (`.blend`) scene, or put 3D models or CG into real footage | `edit_blender_file` (omit `code` to inspect, pass `code` to run Python) | `rendermate-blender` |
 | Render, preview or share a Remotion, HyperFrames or Blender project the user already has | Upload its folder once, then `create_preview`, `create_link` or `create_export` on its main file | `rendermate-sharing` |
 | Make, check or change a `.rmate` video or text file | `upload_file`, `get_file`, `edit_file`, `inspect_rmate_file` | `rendermate-rmate` |
 | Generate a shot, b-roll, an image, a voice-over or music for a video (where your tools have a model for it, and only when the user asks for it generated) | The model's tool, then put what it makes in an `.rmate` file | `rendermate-generation` |
@@ -86,19 +86,6 @@ generation's `warnings` before you edit from a data file: one that couldn't meas
 To balance a voice-over and music, measure each file's loudness with `rendermate/audio-levels`
 and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor`. Don't
 export the composition to listen to the mix: the user hears it in the preview.
-
-## Check a Blender scene before you render
-
-Inspect a `.blend` with `edit_blender_file` (no `code`, or `inspect: true` with it) after each
-change that moves, adds or retextures objects, and fix its `findings` before rendering a `final`
-frame. Besides what keeps it from rendering, they name what makes CG look fake, measured on the
-evaluated meshes at the current frame and frames across the animation: objects passing through
-each other (`scene.interpenetration`, with both objects, where and how deep), objects sinking into
-or hovering just above the ground or a shadow catcher (`scene.sinking`, `scene.floating`), and
-image textures stretched over their UVs or missing UVs (`scene.uv_stretch`, `scene.missing_uvs`).
-Each `message` says how to fix it; a finding that's intended, such as a rock meant to be half
-buried, can stay. `scene.check_skipped` says what a large scene left unchecked: set
-`scene.frame_current` to a frame and inspect again to check it first.
 
 ## Show a preview while you work
 

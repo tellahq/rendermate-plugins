@@ -45,6 +45,7 @@ generation.
 | Skill | What it covers |
 | --- | --- |
 | `rendermate` | The workspace, which tool fits which goal, errors, long-running calls and the balance |
+| `rendermate-blender` | Building, checking and rendering Blender scenes, and compositing CG into real footage |
 | `rendermate-files` | Importing, uploading, listing, moving and deleting files |
 | `rendermate-rmate` | Making and editing `.rmate` videos, versions, aliases and forks |
 | `rendermate-sharing` | Previews, links, embeds, HLS streams and exports |
