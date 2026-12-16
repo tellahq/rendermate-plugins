@@ -19,6 +19,9 @@ model; otherwise make the video first and offer generated shots for it.
 | The user wants | Tools | Inputs |
 | --- | --- | --- |
 | A video clip | `create_generation__bytedance__seedance_2_5`, `…seedance_2_0`, `…seedance_2_0_fast`, `…seedance_2_0_mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
+| A video clip from a prompt or frames | `create_generation__kuaishou__kling_4_5`, `create_generation__minimax__h3`, `…h3_max`, `create_generation__alibaba__wan_3_0`, `…happywan` | `prompt`, and optionally `first_frame`, `last_frame`; `resolution`, `duration` |
+| A talking video from a photo and a voice-over | `create_generation__veed__fabric_2_0` | `image` (a face), `audio` (the speech) |
+| A video's speaker re-synced to new speech, such as a dub | `create_generation__descript__lipsync_2_5` | `video`, `audio` |
 | An image, a transparent sticker or logo, or a layered SVG with editable text | `create_generation__google__nano_banana_3`, `create_generation__openai__gpt_image_2_6`, `…gpt_image_2_6_flare`, `create_generation__bytedance__seedream_5_5` | `prompt`, and optionally `reference` (images to edit or take a subject or style from); `background: transparent`, `format: svg` on Nano Banana 3 only (declare each `font-family` the SVG names in the `.rmate` file's `fonts`, or its text draws nothing) |
 | A voice-over | `create_generation__elevenlabs__v4`, `…v4_turbo`, `…v3`, `…flash_v2_5`, `create_generation__google__gemini_3_8_flash_tts`, `…gemini_3_8_lite_tts`, `create_generation__assemblyai__tts_1` | `prompt` (the text to speak), `voice`, and for Gemini a `style` such as `calm and warm` |
 | A sound effect | `create_generation__elevenlabs__sound_effects_v3` | `prompt` |
