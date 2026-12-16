@@ -36,6 +36,8 @@ has the rest.
 To composite CG into real footage so it looks filmed by the same phone (grain, sharpening halos and
 compression matched to the plate), follow [matching a phone plate](references/plate-matching.md).
 
+For a starburst, stripes or zigzags, notebook grid, shine, page curl, sphere or cylinder wrap, or a tear-apart transition, start with the [shader recipes](references/shader-recipes.md).
+
 ## The edit loop
 
 1. **Get the media files in.** Every file a `.rmate` composition shows or plays must be in the

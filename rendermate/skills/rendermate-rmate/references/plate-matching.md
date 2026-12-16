@@ -2,6 +2,8 @@ CG composited into phone footage gives itself away when it is cleaner than the p
 
 Grain is the built-in `fx.addGrain` shader. Sharpening, compression and deblocking are the three shaders below. Each reads the plate as a second input, `plate`, so its halos and blocks also reach the plate pixels next to the CG, as the phone's do. They expect the plate and the CG as full-canvas layers at the plate's resolution, untransformed, with the plate drawn first, so the blocks fall on the plate's own 8-pixel grid. Blocks the CG doesn't touch draw nothing, so the rest of the plate stays exactly as it was. Check frames with `get_frame`: `inspect_rmate_file` cannot see what a shader draws.
 
+For stationary paper grain, animated backgrounds or texture wraps, see [Shader recipes](https://rendermate.com/docs/files/shader-recipes).
+
 ## Measure the plate, then the composite
 
 Measure a flat area near the CG, such as a wall or the sky, in the plate and in a `get_frame` PNG of the composite, the same way. `noise` is the standard deviation of each channel's fine detail, 0 to 1. `blockiness` compares the steps across 8-pixel block edges with the steps elsewhere: 1.0 means no blocks, and phone plates measure about 1.02 to 1.10. Pass the file, a time in seconds (0 for a PNG) and the area's `x y width height` in canvas pixels:
