@@ -62,9 +62,13 @@ and ask the user to run `rendermate login`, which opens a browser.
   `rendermate whoami --json` shows `get_account`'s workspace. If not, ask the user to run
   `rendermate login` and pick that workspace.
 - `rendermate record` (macOS) can't ask you what to record: pick devices from
-  `rendermate record --list-devices` and pass `--screen`, `--camera` or both (it adds the first
-  microphone unless you pass `--mic`), or only `--mic`, `--system-audio` or both to record audio
-  only. Run it in the background with `--json`, and when the user
+  `rendermate record --list-devices` and pass `--screen`, `--window`, `--camera` or several (it
+  adds the first microphone unless you pass `--mic`), or only `--mic`, `--system-audio` or both
+  to record audio only. Repeat a flag to record several screens, windows, cameras or microphones
+  at once, each into its own file, numbered in the flags' order when there are several
+  (`screen-1.mp4`, `screen-2.mp4`); each track in recording.json names its `device`. A camera
+  records with the microphone in the same place in `--mic`'s order, or the first. Run it in the
+  background with `--json`, and when the user
   says stop, send its process one `SIGTERM` (`kill <pid>`); a second one abandons the upload. Its
   `done` event names the workspace folder, which you `list_files`.
 - The first time, it stops with an error naming the macOS setting the user must turn on. Once
