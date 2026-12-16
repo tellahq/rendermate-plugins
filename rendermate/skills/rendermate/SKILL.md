@@ -87,6 +87,19 @@ To balance a voice-over and music, measure each file's loudness with `rendermate
 and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor`. Don't
 export the composition to listen to the mix: the user hears it in the preview.
 
+## Check a Blender scene before you render
+
+Inspect a `.blend` with `edit_blender_file` (no `code`, or `inspect: true` with it) after each
+change that moves, adds or retextures objects, and fix its `findings` before rendering a `final`
+frame. Besides what keeps it from rendering, they name what makes CG look fake, measured on the
+evaluated meshes at the current frame and frames across the animation: objects passing through
+each other (`scene.interpenetration`, with both objects, where and how deep), objects sinking into
+or hovering just above the ground or a shadow catcher (`scene.sinking`, `scene.floating`), and
+image textures stretched over their UVs or missing UVs (`scene.uv_stretch`, `scene.missing_uvs`).
+Each `message` says how to fix it; a finding that's intended, such as a rock meant to be half
+buried, can stay. `scene.check_skipped` says what a large scene left unchecked: set
+`scene.frame_current` to a frame and inspect again to check it first.
+
 ## Show a preview while you work
 
 When you make or edit a `.rmate` video, `upload_file` and `edit_file` return a preview link that
