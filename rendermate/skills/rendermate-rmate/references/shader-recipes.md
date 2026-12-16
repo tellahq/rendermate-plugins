@@ -62,7 +62,7 @@ export default (
 
 `center` sets the grid origin. `cell` is the positive spacing in pixels. `ink` is line opacity and `grain` sets the paper's brightness variation, both from 0 to 1. Use zero grain for a clean grid. The fixed pixel hash gives a fine stationary texture without a noise image.
 
-To match the grain or sharpening of phone footage, see [Matching a phone plate](https://rendermate.com/docs/files/plate-matching) for the built-in `fx.addGrain` and the `unsharp` shader that sharpens against the plate.
+To match the grain or sharpening of phone footage, see [Matching a phone plate](plate-matching.md) for the built-in `fx.addGrain` and the `unsharp` shader that sharpens against the plate.
 
 ```tsx
 const paper = Doc.sksl`
