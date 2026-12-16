@@ -47,9 +47,10 @@ A job may run 60 minutes; past that it fails with the file unchanged, so lower t
 
 Inspect (`edit_blender_file` without `code`, or `inspect: true` with it) after each change that moves, adds or retextures objects. `findings` has errors that keep the scene from rendering (`scene.no_camera`, `scene.missing_file`) and warnings for what makes CG look fake, measured on the evaluated meshes at the current frame and up to 11 frames across the animation:
 
-- `scene.interpenetration`: two objects pass through each other, with both names, where, how deep and on which frames. A holdout counts, since it stands for something in the footage. Surfaces within about 1% of the smaller object's size count as touching.
-- `scene.sinking` and `scene.floating`: an object sinks into, or holds still just above, the ground or shadow catcher under it. A floating object casts no contact shadow, which gives CG away at once.
-- `scene.uv_stretch` and `scene.missing_uvs`: an image texture stretched over its UVs, or a mesh with no UVs for it.
+- `scene.interpenetration`: two objects pass through each other, with both names, where, how deep and on which frames. A holdout counts, since it stands for something in the footage. The parts of one model aren't checked against each other, as a drawer sits in its cabinet on purpose: objects under one parent, or in one collection appended or linked from another `.blend`.
+- `scene.sinking` and `scene.floating`: an object sinks into, or holds still just above, the ground or shadow catcher under it (not a part of its own model). A floating object casts no contact shadow, which gives CG away at once.
+- Both count surfaces within 2 mm × √(the smaller object's size in metres) as touching: 0.6 mm for a 10 cm object, 2 mm for 1 m, 6 mm for 10 m, about a pixel where such an object is usually framed.
+- `scene.uv_stretch` and `scene.missing_uvs`: an image texture stretched over its UVs, or a mesh with no UVs for it. On the surfaces the camera sees at the current frame, it also flags a texture drawn at least twice as coarse as on the rest, where its pixels show larger than the render's, and a repeating one drawn twice as coarse or fine. A part a model hides, such as its underside, often has fewer pixels on purpose and isn't counted. A scanned or baked texture is made for its UVs, so for one of those use its larger textures (such as 4k) rather than unwrapping again.
 
 Each `message` says how to fix it. A finding you intend, such as a rock meant to be half buried, can stay. `scene.check_skipped` says what a large scene left unchecked: set `scene.frame_current` to a frame you care about and inspect again to check it first.
 
@@ -76,6 +77,8 @@ Pass `width` or `height`, such as the scene's own, to judge small detail at full
 ## Assets: scanned beats procedural
 
 Procedural materials are the clearest giveaway of CG next to real footage: too clean, too even, too sharp. Use scanned assets: Poly Haven HDRIs, textures and models (CC0), or Sketchfab models once the user has connected their account. Import them straight into the scene's folder with `import_file` and the asset's page as `url`, such as `path: "shot/textures/rock_wall_08"` (`rendermate-files` lists the formats and resolutions), then load them by their relative path. Tell the user the asset's `credit` line, which `get_file` shows, and any licence `warning` before you use it.
+
+Bring a model of several parts in whole, so its parts move together and inspect doesn't flag them against each other. Append its collection: `with bpy.data.libraries.load("//models/drawer_cabinet/drawer_cabinet_1k.blend") as (src, dst): dst.collections = ["drawer_cabinet"]`, then `C.scene.collection.children.link(dst.collections[0])`. For a glTF or FBX, parent its imported objects to one empty.
 
 ## CG in real footage, in short
 
