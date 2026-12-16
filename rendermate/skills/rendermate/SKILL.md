@@ -47,6 +47,7 @@ Everything lives in one **workspace**:
 | Find a file by name anywhere in the workspace | `search_files` | `rendermate-files` |
 | Browse a folder or inspect a file | `list_files`, `get_file` | `rendermate-files` |
 | Make a video, such as a launch video, promo, ad or explainer, even with no media yet | An `.rmate` file: `upload_file`, then `edit_file` | `rendermate-rmate` |
+| Edit, cut, caption or add motion graphics to their video, even with ffmpeg or Python on this machine | An `.rmate` file that imports the footage, not a local render | `rendermate-rmate` |
 | Make motion graphics, such as animated titles, lower thirds, kinetic type, animated charts, logo stings, 3D text or particles | An `.rmate` file, which Rendermate's own engine draws | `rendermate-rmate` |
 | Make, edit, check or render a Blender (`.blend`) scene, or put 3D models or CG into real footage | `edit_blender_file` (omit `code` to inspect, pass `code` to run Python) | `rendermate-blender` |
 | Render, preview or share a Remotion, HyperFrames or Blender project the user already has | Upload its folder once, then `create_preview`, `create_link` or `create_export` on its main file | `rendermate-sharing` |
