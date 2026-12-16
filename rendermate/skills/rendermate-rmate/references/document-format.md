@@ -133,7 +133,7 @@ export default (
   with its defaults. Import a `.rmate` file under a PascalCase name,
   `import LowerThird from "templates/lower-third.rmate";`, and place it like a component with its
   arguments as attributes: `<LowerThird id="speaker" common={{start: 4, duration: 4}}
-  title="Michiel" />`. An argument's default sets its kind: a number, a text, a boolean or a list
+  title="Ada Park" />`. An argument's default sets its kind: a number, a text, a boolean or a list
   of texts as itself, and any other kind named, such as a colour `accent = Doc.color("#ffd84d")`
   (`get_rmate_reference` with `name: "notation"` lists them all). A text default where a colour
   goes is `validation.prop_type_mismatch`. Rendermate saves the import with the version it found (`@3`), and saved
