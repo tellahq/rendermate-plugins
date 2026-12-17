@@ -87,8 +87,9 @@ gives the `speech` stretches to cut between, or a transcript's word timings. Rea
 generation's `warnings` before you edit from a data file: one that couldn't measure says why.
 
 To balance a voice-over and music, measure each file's loudness with `rendermate/audio-levels`
-and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor`. Don't
-export the composition to listen to the mix: the user hears it in the preview.
+and set the `gain`s from it, or duck the music under the voice with a sidechain `compressor` (a
+fixed drop with `range`, starting before the voice with `lookahead`). Don't export the composition
+to listen to the mix: the user hears it in the preview.
 
 ## Show a preview while you work
 

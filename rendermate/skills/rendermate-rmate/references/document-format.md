@@ -405,7 +405,8 @@ export default (
   `<sequence>`, `<composition>`) takes `effects`, which run in the order they're written, before `gain` and `pan`.
   To raise quiet peaky voice without clipping, chain `compressor` (with `makeup`) then `limiter`
   (`ceiling: -1.5`). To duck music under speech, put a `compressor` with `key: {node: "<voice-id>"}`
-  on the music track.
+  on the music track; `range: -12` makes it a fixed 12 dB drop and `lookahead: 0.3` starts it
+  before the voice. An `audioLevel` expression in a sound's `gain`, `pan` or effects reads 0.
 - **Sequence transitions:** children of `<sequence>` must start back to back with no gaps or
   overlaps. During a transition, the earlier clip plays past its window by the transition's
   `duration`, so its source file must have that much headroom (check `get_file`'s `duration`).
