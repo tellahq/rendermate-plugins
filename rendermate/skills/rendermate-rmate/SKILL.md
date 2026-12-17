@@ -26,7 +26,7 @@ does" section maps each of these to what to write, and "Motion graphics" shows e
 skill), generate footage only when the user asks for a generated shot, then place the clip in the `.rmate` file. When
 generated shots would help, make the video first and offer them.
 
-Make every edit in a `.rmate` file, even when this machine has ffmpeg, Python or a browser: don't cut, caption or animate the user's video with ffmpeg filters, MoviePy, PIL, Skia, OpenCV or a script that draws frames. A local render is one flat MP4 the user can't play at once, change one title in, roll back or share as a link, and a `.rmate` file draws the same graphics with the same control: keyframes on any property, text animated letter by letter, draw-on, particles and 3D. Bring the user's footage in with `import_file` or `upload_file`, show each version with its `preview_url`, and when the user wants a file, export it with `create_export`. Use local tools only to read a file (such as `ffprobe`) or when the user asks for a local render.
+Make every edit in a `.rmate` file, even when this machine has ffmpeg, Python or a browser: don't cut, caption or animate the user's video with ffmpeg filters, MoviePy, PIL, Skia, OpenCV or a script that draws frames. A local render is one flat MP4 the user can't play at once, change one title in, roll back or share as a link, and a `.rmate` file draws the same graphics with the same control: keyframes on any property, text animated letter by letter, draw-on, particles and 3D. Bring the user's footage in with `import_file` or `upload_file`, show each version with its `preview_url`, and when the user wants a file, export it with `create_export`. Upload each clip as it came off the camera, whole: choosing moments, trimming, ordering and timing to music all happen in the `.rmate` file, so don't transcode, compress, split or pre-cut footage on this machine, even to make an upload smaller or faster, since a pre-cut segment can't be re-trimmed when the user wants a different moment. Use local tools only to read a file (such as `ffprobe`) or when the user asks for a local render.
 
 Before writing or changing a `.rmate` file, read
 [the document format reference](references/document-format.md), and call `get_rmate_reference`
@@ -210,6 +210,15 @@ whole video, move its last keyframe's time.
   organization pays once.
 - If `get_frame` fails, say so and don't describe a result you haven't seen. Offer a preview
   instead, and try the frame again later rather than at many other moments.
+
+## Cutting many clips into one video
+
+For a recap, aftermovie, montage or highlight reel made from many clips:
+
+- Keep the clips of an event, a trip or a day in the order they were shot unless the user asks for another order. `list_files` gives each video's `recorded_at`, and `get_file` reads it for a clip the list shows without one; when the file doesn't say, use the order of the camera's file numbers. Don't take the order from names you or a script gave the files.
+- Find the moments in Rendermate, not on this machine: `get_file_frames` shows a clip, `transnet/transnet-v2` finds its shots and each one's sharpest frame, `rendermate/video-measure` measures camera motion and focus over time and finds dead stretches, and `google/siglip-base` finds moments that match a description. Analysis models run on credits without a card.
+- To cut to music, run `rendermate/beats` on the song and put each cut on a beat or the first beat of a bar. Start a clip after the camera settles and end it before a movement is cut off.
+- Write the whole edit in one `.rmate` file that imports the full clips and trims each one, so the next version is an `edit_file` on that file, not another round of preparation.
 
 ## Good habits
 

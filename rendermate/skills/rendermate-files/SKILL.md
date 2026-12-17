@@ -153,6 +153,11 @@ up to 64 MiB for text), send its hash instead of pasting it:
 3. The upload URL expires at `upload.expires_at`. If it has passed, call `upload_file` again for a
    fresh one.
 
+Upload the user's media as it is, at full size: don't re-encode, compress, split or trim it first
+(the `rendermate-rmate` skill says why). If the PUT can't reach `upload.url` from this machine,
+as in a sandbox that blocks outside hosts, don't retry or shrink the files: call `request_files`
+for the folder and ask the user to choose the original files on its card.
+
 If the path is taken, `upload_file` fails with `file.name_taken` unless you pass
 `overwrite: true`, which saves the upload as the next version (earlier versions stay in history).
 Ask the user before overwriting an unrelated file.
