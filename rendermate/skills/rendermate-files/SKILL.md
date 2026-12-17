@@ -21,9 +21,9 @@ re-uploading, use `edit_blender_file`.
 | At a URL on the public internet | `import_file` |
 | In the user's Google Drive or Dropbox | `search_connected_files`, then `import_file` with `connected_file` |
 | An HDRI, texture or 3D model on Poly Haven or Sketchfab | `import_file` with the asset's page as `url` |
+| On this machine, with the `rendermate` CLI installed | `rendermate files put <file> <path>` (one step) or `rendermate sync ./folder` |
 | On this machine, and you can run commands | `upload_file` (one file) or `sync_files` (a folder) |
 | Inline text or `.rmate` TSX you want to write | `upload_file` with `content` |
-| On this machine, with the `rendermate` CLI installed | `rendermate sync ./folder` or `rendermate files put` |
 | On the user's device, in a chat app | `request_files` |
 | Not made yet: the user wants to record their screen or camera | `request_recording`, or `rendermate record` with a shell on their Mac |
 | Already in the workspace, and the user should pick | `choose_files` |
@@ -155,7 +155,8 @@ up to 64 MiB for text), send its hash instead of pasting it:
 
 Upload the user's media as it is, at full size: don't re-encode, compress, split or trim it first
 (the `rendermate-rmate` skill says why). If the PUT can't reach `upload.url` from this machine,
-as in a sandbox that blocks outside hosts, don't retry or shrink the files: call `request_files`
+as in a sandbox that blocks outside hosts, don't retry, shrink the files or ask the user to allow
+a host in their settings: call `request_files`
 for the folder and ask the user to choose the original files on its card.
 
 If the path is taken, `upload_file` fails with `file.name_taken` unless you pass
