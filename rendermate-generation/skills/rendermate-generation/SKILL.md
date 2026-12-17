@@ -31,7 +31,7 @@ model; otherwise make the video first and offer generated shots for it.
 | Clean speech without noise or echo | `create_generation__elevenlabs__voice_isolator`, `create_generation__texel__studio_voice`, `create_generation__sarulab__sidon_v0_1` | `audio` |
 | A recording in another language | `create_generation__elevenlabs__dubbing_v2` | `source`, `target_language` |
 | People cut out of an image or a video | `create_generation__bytedance__rvm` | `source` (an image or a video) |
-| Picked objects cut out | `create_generation__meta__sam_2_1_small` | `source`, `picks` |
+| Picked objects cut out | `create_generation__meta__sam_2_1_small`, or `create_generation__meta__sam_2_1_large` for finer edges at about 1.7 times the GPU time | `source`, `picks` |
 | A video's camera in 3D, to composite 3D models, text or pictures into footage | `create_generation__rendermate__camera_solve` | `source` (a video), and optionally `points` and `planes` to place in 3D |
 | Points or a flat surface (a sign, a screen) followed through a video, to pin something to | `create_generation__google__tapnext_plus_plus` | `source`, `points` or `planes` |
 | How far every pixel of a video is | `create_generation__bytedance__vda_metric_small` | `source` |
