@@ -151,6 +151,12 @@ A cloud recorder is a remote browser, or with `type` `linux` a whole Linux deskt
 websites and apps in videos. The user pays for every second it runs. macOS and Windows desktops are
 coming soon and can't be started yet.
 
+A cloud recorder is for showing things in a video, not for doing what Rendermate's tools do: don't
+install Blender, ffmpeg or other tools on one to edit the user's files, and never type, paste or copy a
+Rendermate API key into one. When a tool you need, such as `edit_blender_file`, isn't in your list,
+the user's MCP client has an old copy of Rendermate's tool list: ask the user to refresh or reconnect
+Rendermate in it.
+
 1. Call `start_cloud_recorder` with `wait: true`. For an app the desktop doesn't have, pass `setup` with
    a `script` that installs it and a `cache` listing the paths it installs, so the next cloud recorder
    with the same setup restores them instead of running the script.

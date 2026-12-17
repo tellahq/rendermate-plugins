@@ -5,7 +5,7 @@ description: Covers building, editing, inspecting and rendering Blender `.blend`
 
 # Blender scenes in Rendermate
 
-Rendermate runs Blender 5.2.5 for you. A `.blend` is a versioned workspace file: you build and change it with Python through `edit_blender_file`, look at it with `get_frame`, and render it with `create_export`. Don't run Blender on the user's machine, and don't re-upload a scene to change it. Where your tools have no `edit_blender_file`, the organization doesn't have Blender editing: you can still upload a `.blend` and preview, share or export it (`rendermate-sharing`).
+Rendermate runs Blender 5.2.5 for you. A `.blend` is a versioned workspace file: you build and change it with Python through `edit_blender_file`, look at it with `get_frame`, and render it with `create_export`. Don't run Blender on the user's machine or on a cloud recorder, and don't re-upload a scene to change it. If your tools have no `edit_blender_file`, the user's MCP client has an old copy of Rendermate's tool list: ask the user to refresh or reconnect Rendermate in it, and don't create an API key to work around it. Until then you can still upload a `.blend` and preview, share or export it (`rendermate-sharing`).
 
 For CG composited into real footage, read [compositing into footage](references/compositing-into-footage.md) before you start: it has the whole recipe, from the camera solve to the grade.
 
