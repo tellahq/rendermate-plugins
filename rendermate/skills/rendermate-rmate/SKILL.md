@@ -117,6 +117,11 @@ its own layout. An edit that only adds or changes comments, spacing or formattin
 version: `edit_file` answers with the version you had and an `edit.unchanged` warning. Put notes
 in the edit's `message` or the file's `description` instead.
 
+Saving also expands constants, components and `.map`, and writes values its own way (`2.0` as
+`2`, `'…'` as `"…"`). When the saved file prints other than the text you sent, `upload_file` and
+`edit_file` answer with a `text.reprinted` warning, naming the first line that differs, and
+`content`, the text as saved. Edit from `content` or a fresh `get_file`, not from your own copy.
+
 When you lengthen or shorten the video, check the nodes that should change with it. If a node
 should last the whole video, move its `common.duration` too. If an animation should run across the
 whole video, move its last keyframe's time.
