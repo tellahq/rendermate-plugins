@@ -60,8 +60,11 @@ british narrator`, finds others.
    model makes next to it, such as `launch/shot.last_frame.png`.
 5. **Wait for it.** `get_generation` with its `id` until `status` is `succeeded`, `failed` or
    `cancelled`. On each call, Rendermate waits up to 45 seconds for it to finish, so call again
-   right away without pausing. Video takes minutes. Tell the user it's running and check back
-   rather than starting another one. `list_generations` finds it again if you lost its `id`.
+   right away without pausing. Video takes minutes. A model on Rendermate's own GPUs is
+   `queued` until a worker takes it, then its `progress` says how many of the video's frames it
+   has been through and about how many seconds are left: while `frames` rises, it's working.
+   Tell the user it's running and check back rather than starting another one.
+   `list_generations` finds it again if you lost its `id`.
 6. **Show it.** The generation's `outputs` list the files the model made. Use them in a `.rmate` file
    (see the `rendermate-rmate` skill), look at a video it made with
    `get_file_frames`, or call `get_file` for a download URL.
