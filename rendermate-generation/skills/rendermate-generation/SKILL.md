@@ -38,6 +38,7 @@ model; otherwise make the video first and offer generated shots for it.
 | The speaker looking at the camera | `create_generation__texel__eye_contact` | `source` (a video) |
 | Measurements of a sound: loudness, levels, silences, speech, beats | `create_generation__rendermate__audio_levels` and the other audio analysis models below | `source` (audio or a video), and optionally `start`, `end` |
 | Measurements of a video: shots, black or frozen frames, faces, on-screen text, lip sync, a moment matching a `prompt` | `create_generation__transnet__transnet_v2` and the other video analysis models below | `source` (a video), and optionally `start`, `end`; lip sync takes only `source` |
+| Yes/no, multiple-choice or scored answers about footage, takes, images or audio, such as which take is usable or whether a shot shows the product | `create_generation__google__gemini_decision_2` | `source` (up to 10 images, videos or audio files) and/or `prompt` (text), `questions` |
 
 Each tool also takes its model's params as their own arguments, and `output` and `overwrite`.
 Read the tool's schema for the exact params. Don't guess them. A `voice` is an ID: use one the
