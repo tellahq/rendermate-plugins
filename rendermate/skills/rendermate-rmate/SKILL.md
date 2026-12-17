@@ -222,6 +222,7 @@ For a recap, aftermovie, montage or highlight reel made from many clips:
 
 - Keep the clips of an event, a trip or a day in the order they were shot unless the user asks for another order. `list_files` gives each video's `recorded_at`, and `get_file` reads it for a clip the list shows without one; when the file doesn't say, use the order of the camera's file numbers. Don't take the order from names you or a script gave the files.
 - Find the moments in Rendermate, not on this machine: `get_file_frames` shows a clip, `transnet/transnet-v2` finds its shots and each one's sharpest frame, `rendermate/video-measure` measures camera motion and focus over time and finds dead stretches, and `google/siglip-base` finds moments that match a description. Analysis models run on credits without a card.
+- Survey with analysis first and look second: start `transnet/transnet-v2` and `rendermate/video-measure` on every clip at once (they run in parallel), choose candidates from their results, then call `get_file_frames` only on those, several calls at a time. Looking at every clip one by one takes minutes per dozen clips. Look at a clip with `get_file_frames`, never by wrapping clips in an `.rmate` file.
 - To cut to music, run `rendermate/beats` on the song and put each cut on a beat or the first beat of a bar. Start a clip after the camera settles and end it before a movement is cut off.
 - Write the whole edit in one `.rmate` file that imports the full clips and trims each one, so the next version is an `edit_file` on that file, not another round of preparation.
 

@@ -72,7 +72,9 @@ guessing. Each analysis model has its own tool, named `create_generation__` and 
 with `/` written `__` and `.` and `-` written `_`: `rendermate/audio-levels` for loudness and silences
 (`create_generation__rendermate__audio_levels`), `rendermate/beats` for beats,
 `transnet/transnet-v2` for shots or `opencv/yunet` for faces. Pass the file path as `source`. Each
-saves one JSON data file. Wait with `get_generation`, then read the file with `get_file`, passing
+saves one JSON data file, which exists only once `get_generation` says the generation
+`succeeded`: before that, `get_file` on its path answers `file.not_found`. Wait with
+`get_generation` (several generations at once with `list_generations`), then read the file with `get_file`, passing
 `json_path` (such as `.summary` or `.silences`) to get just that part as plain JSON. Every time in
 it is seconds of the source, and its `$schema` URL describes every field. Each call is billed for the work, so pass `start` and
 `end` for the part you need, and keep the file to read again. `rendermate/lip-sync` takes neither:
