@@ -205,6 +205,12 @@ A background, a shape and a text:
 <text id="title" common={{start: 0, duration: 3, opacity: fadeIn}} content={{type: "paragraph", text: "Hello world", position: {x: 240, y: 1720}, width: 3360, align: "left", style: {fontId: "inter", fontSize: 192, color: "#ffffff"}}} />
 ```
 
+For a card, use one `radius` for all four corners. It takes a number or an elliptical point like `{x: 20, y: 12}`. Either can animate. For different corners, use `rect: {rect, topLeft, topRight, bottomRight, bottomLeft}` instead, with a point for each corner.
+
+```tsx
+<shape id="card" geometry={{type: "roundedRect", rect: {x: 0, y: 0, width: 400, height: 200}, radius: 16}} paint={{style: "fill", source: {type: "solid", color: "#ffffff"}}} />
+```
+
 A video or image. A video is silent without `audio`:
 
 ```tsx
@@ -318,8 +324,15 @@ A wipe that reveals a node: `common.masks` cuts it to a shape whose keyframes mo
 Animate any number or color with `Doc.keys([seconds, value, easing?], …)`, timed from the node's
 start, with strictly increasing times. The easings are `linear`, `hold`, `easeIn`, `easeOut` or
 `easeInOut` followed by `Sine`, `Quad`, `Cubic`, `Expo` or `Back`, a curve of your own with
-`Doc.bezier(x1, y1, x2, y2)`, and a spring, `{type: "spring", stiffness, damping, mass,
-initialVelocity}`. Expressions use standard JS
+`Doc.bezier(x1, y1, x2, y2)`, and a spring. For example:
+`Doc.keys([0, 0, {type: "spring", mass: 1, stiffness: 180, damping: 12, initialVelocity: 0}], [1, 75])`.
+It runs in seconds until the next keyframe. Allow time to settle. Set `clampOvershoot: true` to
+stop at the first boundary it would cross. Omit `stepsPerSecond` for the analytical solution;
+set it for fixed steps with optional `precision` (rest threshold for distance and speed).
+For a value following multiple targets, use `Doc.spring({spring: {mass, stiffness, damping},
+targets: [{time, value}, …], timeDomain, frames: {framesPerSecond}, stepsPerSecond, precision})`.
+
+Expressions use standard JS
 operators, `Math.*`, and `Doc.exp.*` (`Doc.exp.time()`, `Doc.exp.canvas.width`, `Doc.exp.index()`,
 `Doc.exp.numLayers()`, `Doc.exp.clamp(…)`, `Doc.exp.mod(…)`, etc.). Before `export default`,
 declare named curves, function curves, constants and components:
@@ -339,6 +352,8 @@ const BRAND = "#10233f"; const WORDS = ["Plan", "Record"];
 ```tsx
 function Label({text = "Label", y = 0}: {text?: TextValue; y?: Scalar} = {}) { return (<Composition id="label" duration={3} width={1920} height={1080}><text id="t" common={{start: 0, duration: 3, opacity: Doc.keys([0, 0], [0.6, 1]), transform: {translateY: y}}} content={{type: "paragraph", text: text, position: {x: 120, y: 100}, width: 1680, align: "left", style: {fontId: "inter", fontSize: 96, color: "#ffffff"}}} /></Composition>); }
 ```
+
+Use `Doc.random(seed)` for a constant draw in `[0, 1)` when the document is read. When you save the evaluated document, `Doc.random(...)` becomes a number literal. Vary the seed per item: ``[0, 1, 2].map(i => 40 + 80 * Doc.random(`line-${i}`))``. The algorithm is frozen: 32-bit FNV-1a of the seed's UTF-8 text, then the first Mulberry32 draw. A finite number and its decimal text give the same result. For animated seeds, use `Doc.exp.random("line", Math.floor(Doc.exp.time() * 4))`. It hashes constant strings into numeric seeds and keeps the existing expression algorithm.
 
 Repeat a node 1 to 1024 times with `repeat` and `count`, or a component once for each item of a
 list with a `.map` between `repeat`'s tags, each item its copy's `id` and the props it changes.
