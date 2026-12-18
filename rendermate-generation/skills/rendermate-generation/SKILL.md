@@ -18,7 +18,7 @@ model; otherwise make the video first and offer generated shots for it.
 
 | The user wants | Tools | Inputs |
 | --- | --- | --- |
-| A video clip | `create_generation__bytedance__seedance_2_5`, `…seedance_2_0`, `…seedance_2_0_fast`, `…seedance_2_0_mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
+| A video clip | `create_generation__bytedance__seedance_2_6`, `…seedance_2_5`, `…seedance_2_0`, `…seedance_2_0_fast`, `…seedance_2_0_mini` | `prompt`, and optionally `first_frame`, `last_frame`, `reference_image`, `reference_video`, `reference_audio` |
 | A video clip from a prompt or frames | `create_generation__kuaishou__kling_4_5`, `create_generation__minimax__h3`, `…h3_max`, `create_generation__alibaba__wan_3_0`, `…happywan` | `prompt`, and optionally `first_frame`, `last_frame`; `resolution`, `duration` |
 | A clip with dialogue or several shots, keeping people, products or voices from references | `create_generation__meta__muse_video_2` | `prompt` (naming references as @Image1, @Audio1), and optionally `first_frame`, or `reference_image` and `reference_audio`; `duration` (4 to 30 seconds), `aspect_ratio` |
 | A talking video from a photo and a voice-over | `create_generation__veed__fabric_2_0` | `image` (a face), `audio` (the speech) |
