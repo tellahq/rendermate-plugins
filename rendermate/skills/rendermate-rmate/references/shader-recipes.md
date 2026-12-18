@@ -19,7 +19,7 @@ half4 main(float2 p) {
   return half4(rgb / 255.0, 1.0);
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 8, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 8}}>
     <fill id="rays" paint={{style: "fill", source: {type: "shader", shaderId: burst, uniforms: {
       center: {type: "values", values: [960, 540]},
       pairs: {type: "values", values: [14]},
@@ -48,7 +48,7 @@ half4 main(float2 p) {
   return half4(rgb / 255.0, 1.0);
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 8, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 8}}>
     <fill id="zigzag" paint={{style: "fill", source: {type: "shader", shaderId: bands, uniforms: {
       center: {type: "values", values: [960, 540]},
       wave: {type: "values", values: [160, 40, 40]},
@@ -78,7 +78,7 @@ half4 main(float2 p) {
   return half4(mix(base, float3(76,101,128)/255.0, line * ink), 1.0);
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 4, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 4}}>
     <fill id="grid" paint={{style: "fill", source: {type: "shader", shaderId: paper, uniforms: {
       center: {type: "values", values: [960, 540]},
       cell: {type: "values", values: [54]},
@@ -105,7 +105,7 @@ half4 main(float2 p) {
   return half4(mix(c.rgb, half3(c.a), half(light)), c.a);
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 1.5, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 1.5}}>
     <fill id="bg" paint={{style: "fill", source: {type: "solid", color: "#edf1f5"}}} />
     <effect id="sweep" effect={{type: "runtimeShader", shaderId: shine, enabledWhen: true, uniforms: {
       center: {type: "values", values: [960, 540]},
@@ -146,7 +146,7 @@ half4 main(float2 p) {
   return (back+front*(1.0-back.a))*half(1.0-smoothstep(radius-1.0,radius,d));
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 2, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 2}}>
     <fill id="bg" paint={{style: "fill", source: {type: "solid", color: "#edf1f5"}}} />
     <effect id="peel" effect={{type: "runtimeShader", shaderId: curl, enabledWhen: true, uniforms: {
       box: {type: "values", values: [480, 270, 960, 540]},
@@ -188,7 +188,7 @@ half4 main(float2 p) {
   return color * half(coverage);
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 8, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 8}}>
     <fill id="bg" paint={{style: "fill", source: {type: "solid", color: "#edf1f5"}}} />
     <effect id="sphere" effect={{type: "runtimeShader", shaderId: globe, enabledWhen: true, uniforms: {
       box: {type: "values", values: [540, 120, 840, 840]},
@@ -238,7 +238,7 @@ half4 main(float2 p) {
   return front + back*(1.0-front.a);
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 6, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 6}}>
     <fill id="bg" paint={{style: "fill", source: {type: "solid", color: "#edf1f5"}}} />
     <effect id="band" effect={{type: "runtimeShader", shaderId: cylinder, enabledWhen: true, uniforms: {
       size: {type: "values", values: [1920, 1080]},
@@ -292,7 +292,7 @@ half4 main(float2 p) {
   return color;
 }`;
 export default (
-  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 2, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1920, height: 1080, frameRate: 30, duration: 2}}>
     <fill id="bg" paint={{style: "fill", source: {type: "solid", color: "#edf1f5"}}} />
     <effect id="split" effect={{type: "runtimeShader", shaderId: tear, enabledWhen: true, uniforms: {
       box: {type: "values", values: [320, 180, 1280, 720]},

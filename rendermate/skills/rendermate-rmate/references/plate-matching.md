@@ -165,35 +165,28 @@ half4 main(float2 p) {
 
 const frame = {x: 0, y: 0, width: 1080, height: 1920};
 export default (
-  <timeline canvas={{width: 1080, height: 1920, frameRate: 30, duration: 5, colorSpace: "srgb", alphaMode: "premultiplied"}}>
-    <media id="plate" assetId="plate" common={{start: 0, duration: 5}} destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} />
-    <media id="cg" assetId="cg" destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} common={{start: 0, duration: 5, effects: [
-      {id: "soft", effect: {type: "blur", kind: "image", radiusX: 0.4, radiusY: 0.4, tileMode: "clamp"}},
-      {id: "sharpen", effect: {type: "runtimeShader", shaderId: unsharp, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
+  <timeline canvas={{width: 1080, height: 1920, frameRate: 30, duration: 5}}>
+    <media id="plate" start={0} duration={5} assetId="plate" destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} />
+    <media id="cg" start={0} duration={5} effects={[{type: "blur", id: "soft", radiusX: 0.4, radiusY: 0.4, tileMode: "clamp"}, {type: "runtimeShader", id: "sharpen", shaderId: unsharp, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
         amount: {type: "values", values: [1.2]},
         radius: {type: "values", values: [1]},
         threshold: {type: "values", values: [0]},
         halo: {type: "values", values: [0.06]}
-      }}},
-      {id: "codec", effect: {type: "runtimeShader", shaderId: compress, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
+      }}, {type: "runtimeShader", id: "codec", shaderId: compress, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
         qp: {type: "values", values: [24]},
         chroma: {type: "values", values: [1.5]}
-      }}},
-      {id: "deblockX", effect: {type: "runtimeShader", shaderId: deblock, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
+      }}, {type: "runtimeShader", id: "deblockX", shaderId: deblock, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
         qp: {type: "values", values: [24]},
         vertical: {type: "values", values: [0]}
-      }}},
-      {id: "deblockY", effect: {type: "runtimeShader", shaderId: deblock, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
+      }}, {type: "runtimeShader", id: "deblockY", shaderId: deblock, enabledWhen: true, inputs: {plate: "plate"}, uniforms: {
         qp: {type: "values", values: [24]},
         vertical: {type: "values", values: [1]}
-      }}},
-      {id: "grain", effect: {type: "runtimeShader", shaderId: "addGrain", enabledWhen: true, uniforms: {
+      }}, {type: "runtimeShader", id: "grain", shaderId: "addGrain", enabledWhen: true, uniforms: {
         intensity: {type: "values", values: [0.004]},
         size: {type: "values", values: [1]},
         seed: {type: "values", values: [Doc.exp.time() * 30]},
         monochrome: {type: "values", values: [0]}
-      }}}
-    ]}} />
+      }}]} assetId="cg" destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} />
   </timeline>
 );
 ```
@@ -260,12 +253,12 @@ half4 main(float2 p) {
 
 const frame = {x: 0, y: 0, width: 1080, height: 1920};
 export default (
-  <timeline canvas={{width: 1080, height: 1920, frameRate: 30, duration: 5, colorSpace: "srgb", alphaMode: "premultiplied"}}>
+  <timeline canvas={{width: 1080, height: 1920, frameRate: 30, duration: 5}}>
     <effect id="detail" effect={{type: "runtimeShader", shaderId: detail, enabledWhen: true, uniforms: {
       gain: {type: "values", values: [8]}
     }}}>
-      <media id="plate" assetId="plate" common={{start: 0, duration: 5}} destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} />
-      <media id="cg" assetId="cg" common={{start: 0, duration: 5}} destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} />
+      <media id="plate" start={0} duration={5} assetId="plate" destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} />
+      <media id="cg" start={0} duration={5} assetId="cg" destination={frame} fit="fill" sampling={{filter: "linear", mipmap: "none"}} />
     </effect>
   </timeline>
 );

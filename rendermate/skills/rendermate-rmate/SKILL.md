@@ -99,9 +99,9 @@ again.
   "path": "launch/Q3 update.rmate",
   "message": "Retitle to Launch night and show it for 4 seconds",
   "edits": [
-    {"old_text": "id=\"title\"\n      common={{start: 0, duration: 3,",
-     "new_text": "id=\"title\"\n      common={{start: 0, duration: 4,"},
-    {"old_text": "text: \"Launch week\"", "new_text": "text: \"Launch night\""}
+    {"old_text": "id=\"title\"\n      start={0}\n      duration={3}",
+     "new_text": "id=\"title\"\n      start={0}\n      duration={4}"},
+    {"old_text": "Launch week", "new_text": "Launch night"}
   ]
 }
 ```
@@ -123,7 +123,7 @@ Saving also expands constants, components and `.map`, and writes values its own 
 `content`, the text as saved. Edit from `content` or a fresh `get_file`, not from your own copy.
 
 When you lengthen or shorten the video, check the nodes that should change with it. If a node
-should last the whole video, move its `common.duration` too. If an animation should run across the
+should last the whole video, move its `duration` too. If an animation should run across the
 whole video, move its last keyframe's time.
 
 ## When an edit fails
